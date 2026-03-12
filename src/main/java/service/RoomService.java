@@ -10,7 +10,6 @@ import java.util.logging.Logger;
 
 public class RoomService {
     private static final Logger logger = (Logger) LoggerFactory.getLogger(RoomService.class);
-
     private final ObservableList<Room> Rooms = FXCollections.observableArrayList();
     public final RoomRepository roomRepository;
 

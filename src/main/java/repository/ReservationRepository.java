@@ -9,8 +9,8 @@ import java.util.List;
 
 public class ReservationRepository implements IReservationRepository {
     @Override
-    public void save(Reservation r) {
-
+    public boolean save(Reservation r) {
+        return false;
     }
 
     @Override
