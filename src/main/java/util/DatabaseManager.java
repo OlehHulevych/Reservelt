@@ -32,6 +32,15 @@ public class DatabaseManager {
                    price REAL NOT NULL
                 );
                 """;
+        String createRoomPhotos = """
+                 CREATE TABLE IF NOT EXISTS roomPhotos(
+                   id INTEGER PRIMARY KEY AUTOINCREMENT,
+                   path TEXT NOT NULL,
+                   room_id INTEGER NOT NULL,
+                   is_main TEXT NOT NULL,
+                   FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE CASCADE
+                 );
+                """;
         String createPeople = """
                 CREATE TABLE IF NOT EXISTS peoples(
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -56,6 +65,7 @@ public class DatabaseManager {
                     stmt.executeUpdate(createRooms);
                     stmt.executeUpdate(createPeople);
                     stmt.executeUpdate(createReservations);
+                    stmt.executeUpdate(createRoomPhotos);
                     logger.info("Database tables initialized successfully");
                 }
                 catch (SQLException e){

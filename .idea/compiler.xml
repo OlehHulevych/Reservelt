@@ -13,4 +13,9 @@
       <module name="Reservelt (1)" target="25" />
     </bytecodeTargetLevel>
   </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="Reservelt" options="--enable-native-access=ALL-UNNAMED" />
+    </option>
+  </component>
 </project>

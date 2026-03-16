@@ -1,1 +1,3 @@
-Main.class
+app\Main.class
+model\RoomPhoto.class
+util\PhotoService.class

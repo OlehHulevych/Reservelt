@@ -8,6 +8,8 @@
     <artifactId>Reservelt</artifactId>
     <version>1.0-SNAPSHOT</version>
 
+
+
     <properties>
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
@@ -41,7 +43,7 @@
         <dependency>
             <groupId>ch.qos.logback</groupId>
             <artifactId>logback-classic</artifactId>
-            <version>1.5.3</version>
+            <version>1.5.13</version>
         </dependency>
 
         <dependency>
@@ -72,9 +74,13 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.11.0</version>
                 <configuration>
+                    <compilerArgs>
+                        <arg>--enable-native-access=ALL-UNNAMED</arg>
+                    </compilerArgs>
                     <source>21</source>
                     <target>21</target>
                 </configuration>
+
             </plugin>
 
         </plugins>
