@@ -1,3 +1,6 @@
 package model;
 
-public record Room (int id, String number, String type, int capacity, double pricePerNight){}
+import java.util.ArrayList;
+import java.util.List;
+
+public record Room (int id, String number, String type, int capacity, double pricePerNight, List<RoomPhoto> photoList){ }

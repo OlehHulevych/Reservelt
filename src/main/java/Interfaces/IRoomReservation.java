@@ -11,5 +11,5 @@ public interface IRoomReservation {
     public CompletableFuture<Boolean> save(Room room, List<File> photos);
     public CompletableFuture<List<Room>> findAll();
     public void delete(int id);
-    public Optional<Room> findById(int id);
+    public CompletableFuture<Optional<Room>> findById(int id);
 }

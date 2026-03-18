@@ -1,5 +1,3 @@
 package model;
 
-public class RoomPhoto {
-
-}
+public record RoomPhoto (int id, String path, int room_id, boolean is_main){}
