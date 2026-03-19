@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.util.List;
 
 public class PhotoService {
@@ -56,6 +57,41 @@ public class PhotoService {
             }
         }
         return true;
+    }
+    public boolean deletePhoto(int photoId) {
+        if(photoId==0){
+            return false;
+        }
+        try{
+            String sql = "SELECT path FROM roomPhotos WHERE id = ?";
+            String photoPath = null;
+            try(PreparedStatement stmt = DatabaseManager.getConnection().prepareStatement(sql)) {
+                stmt.setInt(1,photoId);
+                ResultSet result = stmt.executeQuery();
+                if(result.next()){
+                    photoPath = result.getString("path");
+                }else{
+                    return false;
+                }
+            }
+            Path filePath = Path.of(photoPath);
+            boolean fileDeleted = Files.deleteIfExists(filePath);
+            String deleteSql = "DELETE FROM roomPhotos WHERE id = ?";
+            try(PreparedStatement delStmt = DatabaseManager.getConnection().prepareStatement(deleteSql)){
+                delStmt.setInt(1, photoId);
+                int effectedRows = delStmt.executeUpdate();
+                if(effectedRows==0){
+                    return false;
+                }
+            }
+            return true;
+
+        }
+        catch (Exception e){
+            System.out.println(e.getMessage());
+            return false;
+        }
+
     }
 
     private static String getExtension(String filename) {

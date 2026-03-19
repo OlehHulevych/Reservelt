@@ -169,6 +169,32 @@ public class RoomRepositoryTest {
         assertEquals("101", room1.get().number());
         assertEquals("102", room2.get().number());
     }
+    @Test
+    public void delete_shouldDeleteRoom_whenRoomExistsWithoutPhotos() throws Exception {
+        roomRepository.save(new Room(0, "101", "Single", 1, 200, new ArrayList<RoomPhoto>()), List.of()).join();
+        int realId = roomRepository.findAll().get().get(0).id();
+
+        roomRepository.delete(realId);
+
+        Optional<Room> result = roomRepository.findById(realId).get();
+        assertFalse(result.isPresent());
+    }
+    @Test
+    void delete_shouldDeleteRoomAndPhotos_whenRoomHasPhotos() throws Exception {
+        roomRepository.save(new Room(0, "101", "Deluxe", 2, 400, new ArrayList<>()),
+                List.of(getPhoto("test_image_1.jpg"), getPhoto("test_image_2.jpg"))
+        ).join();
+
+        int realId = roomRepository.findAll().get().get(0).id();
+
+        roomRepository.delete(realId);
+
+        Optional<Room> result = roomRepository.findById(realId).get();
+        assertFalse(result.isPresent());
+
+        List<Room> allRooms = roomRepository.findAll().get();
+        assertTrue(allRooms.isEmpty());
+    }
 
 
 }

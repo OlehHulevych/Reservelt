@@ -11,10 +11,7 @@ import javax.xml.crypto.Data;
 import java.io.File;
 import java.sql.*;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.*;
 import java.util.stream.Collectors;
 
 public class RoomRepository implements IRoomReservation {
@@ -125,7 +122,32 @@ public class RoomRepository implements IRoomReservation {
 
 
     @Override
-    public void delete(int id) {
+    public void delete(int id) throws ExecutionException, InterruptedException {
+        if(id==0){
+            System.err.println("The id of room is not found for deleting");
+        }
+        Optional<Room> room = findById(id).get();
+        List<RoomPhoto> photoList = room.get().photoList();
+        for(int i=0;i<photoList.size();i++){
+            boolean result = _photoService.deletePhoto(photoList.get(i).id());
+            if(!result){
+                System.err.println("Failed to delete photo");
+                return;
+            }
+        }
+        String sql = "DELETE FROM rooms WHERE id =?";
+        try(PreparedStatement stmt = DatabaseManager.getConnection().prepareStatement(sql)){
+            stmt.setInt(1,id);
+            int affectedRows = stmt.executeUpdate();
+            if(affectedRows<1){
+                System.err.println("Failed to delete room");
+                return;
+            }
+        }
+        catch (Exception e){
+            System.err.println(e.getMessage());
+        }
+        System.out.println("Room was deleted successfully");
 
     }
 
@@ -185,5 +207,8 @@ public class RoomRepository implements IRoomReservation {
                     return Optional.empty();
                 }
         );};
+
+
+
 
 }
