@@ -1,0 +1,27 @@
+package Interfaces;
+
+import model.User;
+
+import java.security.NoSuchAlgorithmException;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+
+// Interfaces/IUserRepository.java
+public interface IUserRepository {
+
+
+    public CompletableFuture<Optional<User>> save(String username, String password, String role, String email, String phone) throws NoSuchAlgorithmException;
+
+
+    public CompletableFuture<Optional<User>> findByUsername(String username);
+
+
+    public CompletableFuture<Optional<User>> findById(int id);
+
+
+    public CompletableFuture<List<User>> findAll();
+
+
+    public CompletableFuture<Boolean> delete(int id);
+}

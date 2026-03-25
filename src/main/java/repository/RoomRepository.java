@@ -135,7 +135,7 @@ public class RoomRepository implements IRoomReservation {
                 return;
             }
         }
-        String sql = "DELETE FROM rooms WHERE id =?";
+        String sql = "DELETE FROM rooms WHERE id = ?";
         try(PreparedStatement stmt = DatabaseManager.getConnection().prepareStatement(sql)){
             stmt.setInt(1,id);
             int affectedRows = stmt.executeUpdate();

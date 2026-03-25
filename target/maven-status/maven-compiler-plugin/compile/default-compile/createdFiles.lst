@@ -1,3 +1,9 @@
 app\Main.class
+model\Guest.class
 model\RoomPhoto.class
+repository\UserRepository.class
+repository\GuestRepository.class
+Interfaces\IGuestRepository.class
+util\PasswordService.class
+Interfaces\IUserRepository.class
 util\PhotoService.class

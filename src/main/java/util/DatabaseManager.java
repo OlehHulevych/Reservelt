@@ -41,10 +41,20 @@ public class DatabaseManager {
                    FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE CASCADE
                  );
                 """;
-        String createPeople = """
-                CREATE TABLE IF NOT EXISTS peoples(
+        String createGuests = """
+                CREATE TABLE IF NOT EXISTS guests(
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     name TEXT NOT NULL,
+                    email TEXT NOT NULL,
+                    phone TEXT NOT NULL
+                );
+                """;
+        String createStaff = """
+                CREATE TABLE IF NOT EXISTS staff(
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL,
+                    role TEXT NOT NULL,
+                    password TEXT NOT NULL,
                     email TEXT NOT NULL,
                     phone TEXT NOT NULL
                 );
@@ -63,7 +73,8 @@ public class DatabaseManager {
                 """;
                 try(Statement stmt = getConnection().createStatement()){
                     stmt.executeUpdate(createRooms);
-                    stmt.executeUpdate(createPeople);
+                    stmt.executeUpdate(createStaff);
+                    stmt.executeUpdate(createGuests);
                     stmt.executeUpdate(createReservations);
                     stmt.executeUpdate(createRoomPhotos);
                     logger.info("Database tables initialized successfully");
