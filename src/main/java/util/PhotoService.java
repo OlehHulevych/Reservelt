@@ -1,5 +1,9 @@
 package util;
 
+import model.Room;
+import model.RoomPhoto;
+import org.hibernate.Session;
+import org.hibernate.Transaction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,52 +41,41 @@ public class PhotoService {
                 logger.debug("{} -> {}", photo.getAbsolutePath(), targetPath);
 
 
-                String sql = "INSERT INTO roomPhotos (room_id, path, is_main) VALUES (?, ?, ?)";
-                try (PreparedStatement stmt = DatabaseManager.getConnection().prepareStatement(sql)) {
-                    stmt.setInt(1, roomId);
-                    stmt.setString(2, targetPath);
-                    stmt.setInt(3, isMain ? 1 : 0);
-                    int affectedRows = stmt.executeUpdate();
-
-                    if (affectedRows < 1) {
-                        logger.error("Insert returned 0 rows for photo {}", photo.getName());
+                try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+                    Transaction tr = session.beginTransaction();
+                    Room room = session.get(Room.class, roomId);
+                    if(room==null){
+                        logger.error("Room with id {} not found - cannot found save photos", roomId);
+                        tr.rollback();
                         return false;
                     }
+                    RoomPhoto photoRoom = new RoomPhoto();
+                    photoRoom.setRoom(room);
+                    photoRoom.setPath(targetPath);
+                    photoRoom.setMain(isMain);
+                    session.persist(photoRoom);
+                    tr.commit();
+                    logger.debug("Saved RoomPhoto for room {}",roomId);
                 }
 
             } catch (Exception e) {
-                e.printStackTrace();
+
                 logger.error("Failed to save photo {}", photo.getName(), e);
                 return false;
             }
         }
         return true;
     }
-    public boolean deletePhoto(int photoId) {
-        if(photoId==0){
+    public boolean deletePhoto(RoomPhoto photo) {
+        if(photo.id()==0){
             return false;
         }
         try{
-            String sql = "SELECT path FROM roomPhotos WHERE id = ?";
-            String photoPath = null;
-            try(PreparedStatement stmt = DatabaseManager.getConnection().prepareStatement(sql)) {
-                stmt.setInt(1,photoId);
-                ResultSet result = stmt.executeQuery();
-                if(result.next()){
-                    photoPath = result.getString("path");
-                }else{
-                    return false;
-                }
-            }
-            Path filePath = Path.of(photoPath);
-            boolean fileDeleted = Files.deleteIfExists(filePath);
-            String deleteSql = "DELETE FROM roomPhotos WHERE id = ?";
-            try(PreparedStatement delStmt = DatabaseManager.getConnection().prepareStatement(deleteSql)){
-                delStmt.setInt(1, photoId);
-                int effectedRows = delStmt.executeUpdate();
-                if(effectedRows==0){
-                    return false;
-                }
+            boolean fileDeleted = Files.deleteIfExists(Path.of(photo.path()));
+            if(fileDeleted){
+                logger.debug("Deleted file {}", photo.path());
+            }else{
+                logger.warn("File not found on disk: {}", photo.path());
             }
             return true;
 

@@ -1,15 +1,19 @@
 package Interfaces;
 
+import DTOs.ReservationDTO;
+import Requests.ReservationRequest;
 import model.Reservation;
 import model.ReservationStatus;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 public interface IReservationRepository {
-    public boolean save(Reservation r);
-    public List<Reservation> findAll();
-    public List<Reservation> findByDateRange(LocalDate from, LocalDate to);
-    public void updateStatus(int id, ReservationStatus status);
-    public void delete(int id);
+    public CompletableFuture<Optional<Reservation>> save(ReservationRequest r);
+    public CompletableFuture<List<ReservationDTO>> findAll();
+    public CompletableFuture<List<ReservationDTO>> findByDateRange(LocalDate from, LocalDate to);
+    public CompletableFuture<Void> updateStatus(int id, ReservationStatus status);
+    public CompletableFuture<Void> delete(int id);
 }

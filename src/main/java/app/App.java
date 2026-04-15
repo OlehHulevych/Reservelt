@@ -4,13 +4,13 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import util.DatabaseManager;
+import util.HibernateUtil;
 
 public class App extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
-        DatabaseManager.initialize();
+        HibernateUtil.getSessionFactory();
         FXMLLoader loader = new FXMLLoader(
                 getClass().getResource("/fxml/main.fxml")
         );
@@ -21,7 +21,7 @@ public class App extends Application {
     }
     @Override
     public void stop (){
-        DatabaseManager.close();
+        HibernateUtil.shutdown();
     }
     public static void main(String[] args){
         launch(args);
