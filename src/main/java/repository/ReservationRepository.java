@@ -35,7 +35,7 @@ public class ReservationRepository implements IReservationRepository {
             try {
                 if (r == null) {
                     logger.warn("The form for creating reservation is empty please try again");
-                    throw new IllegalArgumentException("Thre reservation data is empty");
+                    throw new IllegalArgumentException("There reservation data is empty");
                 }
                 if (r.checkIn().isAfter(r.checkOut()) || r.checkOut().isEqual(r.checkIn()) || r.checkOut().isBefore(r.checkIn())) {
                     logger.warn("Invalid dates - check-in must be before check-out");
@@ -66,7 +66,7 @@ public class ReservationRepository implements IReservationRepository {
                     reservation.setStatus(ReservationStatus.PENDING);
                     session.persist(reservation);
                     ts.commit();
-                    return Optional.ofNullable(reservation);
+                    return Optional.of(reservation);
 
 
 
@@ -96,8 +96,8 @@ public class ReservationRepository implements IReservationRepository {
                        Reservation.class
                );
                List<ReservationDTO> reservations = query.stream()
-                       .map(r-> new ReservationDTO(r.guest().name(), r.room().photoList().getFirst().path(),
-                               r.room().number(), r.checkIn(), r.checkOut())).toList();
+                       .map(r-> new ReservationDTO(r.id(),r.guest().name(), r.room().photoList().getFirst().path(),
+                               r.room().number(), r.checkIn(), r.checkOut(),r.status())).toList();
                if(reservations.isEmpty()){
                    logger.warn("There is no any reservation");
                    return null;
@@ -127,8 +127,8 @@ public class ReservationRepository implements IReservationRepository {
                 +"ORDER BY r.checkIn", Reservation.class).setParameter("from", from).setParameter("to", to);
 
                 List<ReservationDTO> reservations = query.stream()
-                        .map(r-> new ReservationDTO(r.guest().name(), r.room().photoList().getFirst().path(),
-                                r.room().number(), r.checkIn(), r.checkOut())).toList();
+                        .map(r-> new ReservationDTO(r.id(),r.guest().name(), r.room().photoList().getFirst().path(),
+                                r.room().number(), r.checkIn(), r.checkOut(), r.status())).toList();
 
                 if(reservations.isEmpty()){
                     logger.warn("There is no reservation in this date range ");
@@ -185,7 +185,9 @@ public class ReservationRepository implements IReservationRepository {
                     return;
                 }
                 session.remove(reservation);
+                tx.commit();
                 logger.info("The reservation was deleted");
+
 
             }
             catch (Exception e){

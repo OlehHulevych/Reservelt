@@ -53,7 +53,7 @@ public class GuestRepository implements IGuestRepository {
     public CompletableFuture<Optional<Guest>> findById(int id) {
         return CompletableFuture.supplyAsync(()->{
             try{
-                if(id==0){
+                if(id<=0){
                     throw new Exception("id is blank or emptly");
                 }
                 try(Session session = HibernateUtil.getSessionFactory().openSession()){
@@ -114,7 +114,8 @@ public class GuestRepository implements IGuestRepository {
                 List<Guest> guests = session.createQuery("FROM Guest g", Guest.class).list();
                 if(guests.isEmpty()){
                     logger.warn("There is no any guests");
-                    return null;
+                    return List.of();
+
                 }
                 return guests;
             } catch (Exception e) {
@@ -139,6 +140,7 @@ public class GuestRepository implements IGuestRepository {
                     return false;
                 }
                 session.remove(guest);
+                ts.commit();
                 logger.info("The user was deleted");
                 return true;
 

@@ -42,7 +42,6 @@ public class RoomRepositoryTest {
         HibernateUtil.shutdown();
     }
 
-    // ── helper ─────────────────────────────────────────────────
 
     private Room buildRoom(String number) {
         return new Room(0, number, "Deluxe", 2, 150.0, List.of());

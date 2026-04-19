@@ -12,6 +12,7 @@ public enum Role {
             case GUEST -> "Host";
         };
     }
+
     public boolean isAdmin(){
         return this == ADMIN;
     }
