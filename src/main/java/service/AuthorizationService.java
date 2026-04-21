@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import repository.UserRepository;
 import util.PasswordService;
 
+import java.security.NoSuchAlgorithmException;
 import java.sql.SQLException;
 import java.util.concurrent.CompletableFuture;
 
@@ -19,43 +20,46 @@ public class AuthorizationService {
         return  loggedInUser;
     }
 
-    public AuthorizationService() throws SQLException {
-        this.userRepository = new UserRepository();
+    public AuthorizationService(UserRepository userRepository) throws SQLException {
+        this.userRepository = userRepository;
     }
 
-    public  CompletableFuture<Boolean> loginAsync(String username, String password){
-        if(username==null || username.isBlank()){
-            logger.warn("Login failed - username is empty");
+    public CompletableFuture<Boolean> loginAsync(String username, String password) {
+        if (username == null || username.isBlank()) {
             return CompletableFuture.completedFuture(false);
         }
-        if(password ==null || password.isBlank()){
-            logger.warn("Login failed - password is empty");
+        if (password == null || password.isBlank()) {
             return CompletableFuture.completedFuture(false);
         }
 
-        return userRepository.findByUsername(username).thenApply(optUser->{
-            if(optUser.isEmpty()){
-                logger.warn("The user is not found");
-                return false;
-            }
-            User user = optUser.get();
-            try{
-                Boolean verifiedPassword = PasswordService.verifyPassword(password,user.passwordHash());
-                if(verifiedPassword){
-                    logger.error("The password is wrong");
+        return userRepository.findByUsername(username)  // ✅ returns Optional<User>
+                .thenApply(optUser -> {
+                    if (optUser.isEmpty()) {
+                        logger.warn("User '{}' not found", username);
+                        return false;
+                    }
+
+                    User user = optUser.get();  // ✅ User not StaffDTO — has passwordHash()
+
+                    boolean verified = false;
+                    try {
+                        verified = PasswordService.verifyPassword(password, user.passwordHash());
+                    } catch (NoSuchAlgorithmException e) {
+                        throw new RuntimeException(e);
+                    }
+                    if (!verified) {
+                        logger.warn("Wrong password for '{}'", username);
+                        return false;
+                    }
+
+                    this.loggedInUser = user;
+                    logger.info("User '{}' logged in as {}", username, user.role());
+                    return true;
+                })
+                .exceptionally(e -> {
+                    logger.error("Login error", e);
                     return false;
-                }
-                this.loggedInUser = user;
-                logger.info("User '{}' logged is as {} ", username, user.role());
-                return true;
-            }
-            catch (Exception e){
-                logger.error("Something went wrong during authorization {}",e);
-                return false;
-            }
-
-
-        });
+                });
     }
 
     public  void logout(){

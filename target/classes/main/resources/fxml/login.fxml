@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="ui.LoginController"
+           styleClass="login-screen"
+           stylesheets="css/style.css"
+           prefWidth="800" prefHeight="600">
+
+    <VBox styleClass="login-card"
+          alignment="CENTER"
+          spacing="20"
+          maxWidth="320"
+          StackPane.alignment="CENTER">
+
+        <!-- LOGO -->
+        <VBox alignment="CENTER" spacing="4">
+            <Label text="ReserveIt" styleClass="login-logo"/>
+            <Label text="Hotel Management System" styleClass="login-subtitle"/>
+        </VBox>
+
+        <!-- DIVIDER -->
+        <Region styleClass="form-divider" maxWidth="Infinity"/>
+
+        <!-- USERNAME -->
+        <VBox spacing="5">
+            <Label text="USERNAME" styleClass="form-label"/>
+            <TextField fx:id="usernameField"
+                       styleClass="form-input"
+                       promptText="Enter your username"
+                       maxWidth="Infinity"/>
+        </VBox>
+
+        <!-- PASSWORD -->
+        <VBox spacing="5">
+            <Label text="PASSWORD" styleClass="form-label"/>
+            <PasswordField fx:id="passwordField"
+                           styleClass="form-input"
+                           promptText="Enter your password"
+                           maxWidth="Infinity"/>
+        </VBox>
+
+        <!-- ERROR LABEL -->
+        <Label fx:id="errorLabel"
+               text=""
+               style="-fx-text-fill: #c94c4c; -fx-font-size: 11px;"
+               visible="false"
+               managed="false"
+               wrapText="true"
+               maxWidth="Infinity"/>
+
+        <!-- LOGIN BUTTON -->
+        <Button fx:id="loginButton"
+                text="Sign In"
+                styleClass="login-btn"
+                onAction="#onLogin"
+                maxWidth="Infinity"/>
+
+    </VBox>
+
+</StackPane>

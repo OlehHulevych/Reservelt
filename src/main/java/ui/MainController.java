@@ -340,7 +340,7 @@ public class MainController {
     private void setupCalendar() {
         calendarGrid = new CalendarGridPane(YearMonth.now());
 
-        // month navigation label
+
         monthLabel = new Label(calendarGrid.getMonthTitle());
         monthLabel.getStyleClass().add("calendar-title");
 
@@ -367,10 +367,10 @@ public class MainController {
         VBox calendarCard = new VBox(10, calHeader, calendarGrid);
         calendarCard.getStyleClass().add("calendar-card");
 
-        // add to reservations panel
+
         reservationsPanel.getChildren().add(calendarCard);
 
-        // day click → filter reservations for that week
+
         calendarGrid.setDayClickHandler(date -> {
             resFromDate.setValue(date);
             resToDate.setValue(date.plusDays(6));
@@ -379,26 +379,21 @@ public class MainController {
         });
     }
 
-    // ══════════════════════════════════════════════════════════
-    // NAVIGATION
-    // ══════════════════════════════════════════════════════════
 
     @FXML private void onNavRooms()        { showPanel("rooms"); }
     @FXML private void onNavReservations() { showPanel("reservations"); }
     @FXML private void onNavGuests()       { showPanel("guests"); }
 
     private void showPanel(String panel) {
-        // hide all
+
         setPanel(roomsPanel, false);
         setPanel(reservationsPanel, false);
         setPanel(guestsPanel, false);
 
-        // reset tab + nav styles
         List.of(tabRooms, tabReservations, tabGuests,
                         navRooms, navReservations, navGuests)
                 .forEach(b -> b.getStyleClass().remove("active"));
 
-        // show selected
         switch (panel) {
             case "rooms" -> {
                 setPanel(roomsPanel, true);

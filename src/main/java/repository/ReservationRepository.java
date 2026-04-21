@@ -96,7 +96,7 @@ public class ReservationRepository implements IReservationRepository {
                        Reservation.class
                );
                List<ReservationDTO> reservations = query.stream()
-                       .map(r-> new ReservationDTO(r.id(),r.guest().name(), r.room().photoList().getFirst().path(),
+                       .map(r-> new ReservationDTO(r.id(),r.roomId(),r.guest().name(), r.room().photoList().getFirst().path(),
                                r.room().number(), r.checkIn(), r.checkOut(),r.status())).toList();
                if(reservations.isEmpty()){
                    logger.warn("There is no any reservation");
@@ -127,7 +127,7 @@ public class ReservationRepository implements IReservationRepository {
                 +"ORDER BY r.checkIn", Reservation.class).setParameter("from", from).setParameter("to", to);
 
                 List<ReservationDTO> reservations = query.stream()
-                        .map(r-> new ReservationDTO(r.id(),r.guest().name(), r.room().photoList().getFirst().path(),
+                        .map(r-> new ReservationDTO(r.id(),r.roomId(),r.guest().name(), r.room().photoList().getFirst().path(),
                                 r.room().number(), r.checkIn(), r.checkOut(), r.status())).toList();
 
                 if(reservations.isEmpty()){

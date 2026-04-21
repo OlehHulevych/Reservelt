@@ -49,13 +49,7 @@ public class User {
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
     public void setEmail(String email)               { this.email = email; }
     public void setPhone(String phone)               { this.phone = phone; }
-    public void setRole(String role)                   { switch (role){
-        case "Receptionist":
-            this.role = Role.RECEPTIONIST;
-        case "Administrator":
-            this.role = Role.ADMIN;
-        case "Host":
-            this.role = Role.GUEST;
-
-    }}
+    public void setRole(Role role) {
+        this.role = role;
+    }
 }

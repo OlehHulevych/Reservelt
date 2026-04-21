@@ -13,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import repository.ReservationRepository;
+import repository.UserRepository;
 
 import java.time.LocalDate;
 import java.util.Optional;
@@ -89,7 +90,7 @@ public class ReservationService {
        reservationRepository.updateStatus(id, ReservationStatus.CANCELLED).thenRun(()->{
            reservations.stream().filter(r->r.id() == id)
                    .findFirst().ifPresentOrElse(r->{
-                       ReservationDTO newItem = new ReservationDTO(r.id(), r.guestName(), r.photoPath(),r.number(),r.checkIn(),r.checkOut(),ReservationStatus.CANCELLED);
+                       ReservationDTO newItem = new ReservationDTO(r.id(),r.roomId(), r.guestName(), r.photoPath(),r.number(),r.checkIn(),r.checkOut(),ReservationStatus.CANCELLED);
                        int index = reservations.indexOf(r);
                        reservations.set(index,newItem);
                        reservations.remove(r);
@@ -118,6 +119,7 @@ public class ReservationService {
         }
 
     }
+
 
 
 

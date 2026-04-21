@@ -1,6 +1,7 @@
 package repository;
 import DTOs.StaffDTO;
 import Interfaces.IUserRepository;
+import enums.Role;
 import model.Room;
 import model.User;
 import org.hibernate.Session;
@@ -9,8 +10,6 @@ import org.slf4j.LoggerFactory;
 import util.HibernateUtil;
 import util.PasswordService;
 import org.slf4j.Logger;
-
-import javax.swing.text.html.Option;
 import java.sql.*;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -39,7 +38,7 @@ public class UserRepository implements IUserRepository {
                    newUser.setPasswordHash(hashedPassword);
                    newUser.setEmail(email);
                    newUser.setPhone(phone);
-                   newUser.setRole(role);
+                   newUser.setRole(Role.valueOf(role.toUpperCase()));
                    session.persist(newUser);
                    tr.commit();
                    logger.info("user_name "+username);
@@ -61,38 +60,23 @@ public class UserRepository implements IUserRepository {
 
     }
 
+
+
     @Override
     public CompletableFuture<Optional<User>> findByUsername(String username) {
-        return CompletableFuture.supplyAsync(()->{
-            try{
-                if(username==null || username.isBlank()){
-                    logger.warn("Username is null of empty");
-                    return Optional.empty();
-                }
-                try(Session session = HibernateUtil.getSessionFactory().openSession()){
-                    User user = session.createQuery(
-                            "FROM User WHERE username = :username ", User.class)
-                            .setParameter("username", username)
-                            .uniqueResult();
-                    if(user==null){
-                        System.err.println("The user is not found");
-                        return Optional.empty();
-                    }
-                    logger.info("id    : {}", user.id());
-                    logger.info("name  : {}", user.username());
-                    logger.info("email : {}", user.email());
-                    logger.info("phone : {}", user.phone());
-                    return Optional.of(user);
-                }
-            }
-            catch (Exception e){
-                logger.error(e.getMessage());
+        return CompletableFuture.supplyAsync(() -> {
+            if (username == null || username.isBlank()) return Optional.empty();
+            try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+                User user = session.createQuery(
+                                "FROM User WHERE username = :username", User.class)
+                        .setParameter("username", username)
+                        .uniqueResult();
+                return Optional.ofNullable(user);
+            } catch (Exception e) {
+                logger.error("Failed to find user by username", e);
                 return Optional.empty();
             }
-
-
-
-        },executor);
+        }, executor);
     }
 
 

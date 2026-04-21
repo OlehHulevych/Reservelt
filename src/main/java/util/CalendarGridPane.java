@@ -8,7 +8,6 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
 import model.Reservation;
 import model.ReservationStatus;
-import org.hibernate.internal.util.collections.Stack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -49,7 +48,7 @@ public class CalendarGridPane extends GridPane {
     }
 
     private void setupGrid(){
-        setHeight(3);
+        setHgap(3);
         setVgap(8);
         setPadding(new Insets(8));
         getStyleClass().add("calendar-card");

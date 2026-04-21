@@ -8,7 +8,7 @@
 <BorderPane xmlns:fx="http://javafx.com/fxml"
             fx:controller="ui.MainController"
             styleClass="root"
-            stylesheets="css/style.css"
+            stylesheets="@../css/style.css"
             prefWidth="1200" prefHeight="750">
 
     <!-- ═══ TOP BAR ═══ -->
@@ -318,15 +318,8 @@
                             </placeholder>
                         </TableView>
 
-                        <!-- CALENDAR STRIP -->
-                        <VBox styleClass="calendar-card" spacing="10">
-                            <Label text="APRIL 2026 — AVAILABILITY OVERVIEW"
-                                   styleClass="calendar-title"/>
-                            <fx:define>
-                                <GridPane fx:id="calendarGrid" hgap="3" vgap="3"/>
-                            </fx:define>
-                            <GridPane fx:id="calendarGrid" hgap="3" vgap="3"/>
-                        </VBox>
+
+                        <VBox fx:id="calendarContainer" styleClass="calendar-card" spacing="10"/>
 
                     </VBox>
 
