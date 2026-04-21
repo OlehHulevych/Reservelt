@@ -34,11 +34,12 @@ public class RoomRepository implements IRoomReservation {
             try(Session session = HibernateUtil.getSessionFactory().openSession()){
                 Transaction ts = session.beginTransaction();
                 session.persist(room);
+                session.flush();
                 ts.commit();
-                if(photos.size()>0){
+                logger.info("Room {} saved", room.number());
+                if(!photos.isEmpty()){
                     _photoService.savePhotos(photos, room.id());
                 }
-                logger.info("Room {} saved", room.number());
                 return true;
             }catch (Exception e){
                 logger.error("Failed to save room {}"+room.number(), e);

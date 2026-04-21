@@ -2,8 +2,10 @@ app\Main.class
 ui\ReservationController$2.class
 model\Guest.class
 util\CalendarGridPane$DayClickHandler.class
+ui\MainController$7.class
 repository\UserRepository.class
 Interfaces\IGuestRepository.class
+ui\MainController$10.class
 ui\ReservationController$5.class
 ui\MainController$3.class
 ui\MainController$6.class
@@ -11,6 +13,7 @@ ui\ReservationController$8.class
 Interfaces\IUserRepository.class
 ui\RegistrationController.class
 ui\ReservationController$1.class
+ui\MainController$9.class
 ui\ReservationController$4.class
 ui\ReservationController$7.class
 ui\MainController$2.class
@@ -20,6 +23,7 @@ repository\GuestRepository.class
 util\PasswordService.class
 ui\ReservationController$3.class
 ui\MainController$1.class
+ui\MainController$8.class
 ui\LoginController.class
 ui\MainController$4.class
 util\PhotoService.class

@@ -174,34 +174,110 @@ public class MainController {
 
 
     private void setupRoomTable() {
-        colRoomType.setCellValueFactory(new PropertyValueFactory<>("type"));
-        colRoomCap.setCellValueFactory(new PropertyValueFactory<>("capacity"));
-        colRoomPrice.setCellValueFactory(new PropertyValueFactory<>("pricePerNight"));
 
-        // gold room number
-        colRoomNumber.setCellValueFactory(new PropertyValueFactory<>("number"));
-        colRoomNumber.setCellFactory(col -> new TableCell<>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                    setStyle("");
-                } else {
-                    setText(item);
-                    setStyle("-fx-font-weight: bold; -fx-text-fill: #c9a84c; -fx-font-size: 15px;");
-                }
-            }
-        });
-
-        // photos count
+        colRoomNumber.setCellValueFactory(data ->
+                new javafx.beans.property.SimpleStringProperty(
+                        data.getValue().number()
+                )
+        );
+        colRoomType.setCellValueFactory(data ->
+                new javafx.beans.property.SimpleStringProperty(
+                        data.getValue().type()
+                )
+        );
+        colRoomCap.setCellValueFactory(data ->
+                new javafx.beans.property.SimpleObjectProperty<>(
+                        data.getValue().capacity()
+                )
+        );
+        colRoomPrice.setCellValueFactory(data ->
+                new javafx.beans.property.SimpleObjectProperty<>(
+                        data.getValue().pricePerNight()  // ✅ method name
+                )
+        );
         colRoomPhotos.setCellValueFactory(data ->
                 new javafx.beans.property.SimpleObjectProperty<>(
                         data.getValue().photoList().size()
                 )
         );
 
-        // edit + delete buttons
+        // gold room number
+        colRoomNumber.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle("-fx-background-color: transparent;");
+                } else {
+                    setText(item);
+                    setStyle(
+                            "-fx-font-weight: bold;" +
+                                    "-fx-text-fill: #c9a84c;" +
+                                    "-fx-font-size: 15px;" +
+                                    "-fx-background-color: transparent;"
+                    );
+                }
+            }
+        });
+
+        colRoomType.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle("-fx-background-color: transparent;");
+                } else {
+                    setText(item);
+                    setStyle("-fx-text-fill: #f0ece4; -fx-background-color: transparent;");
+                }
+            }
+        });
+
+        colRoomCap.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(Integer item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle("-fx-background-color: transparent;");
+                } else {
+                    setText(String.valueOf(item));
+                    setStyle("-fx-text-fill: #f0ece4; -fx-background-color: transparent;");
+                }
+            }
+        });
+
+        colRoomPrice.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(Double item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle("-fx-background-color: transparent;");
+                } else {
+                    setText(item + " CZK");
+                    setStyle("-fx-text-fill: #f0ece4; -fx-background-color: transparent;");
+                }
+            }
+        });
+
+        colRoomPhotos.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(Integer item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle("-fx-background-color: transparent;");
+                } else {
+                    setText(String.valueOf(item));
+                    setStyle("-fx-text-fill: #7a7570; -fx-background-color: transparent;");
+                }
+            }
+        });
+
+        // action buttons
         colRoomActions.setCellFactory(col -> new TableCell<>() {
             private final Button editBtn   = new Button("✎");
             private final Button deleteBtn = new Button("✕");
@@ -225,9 +301,23 @@ public class MainController {
             @Override
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
+                setStyle("-fx-background-color: transparent;");
                 setGraphic(empty ? null : box);
             }
         });
+
+        // row factory
+        roomTable.setRowFactory(tv -> {
+            TableRow<Room> row = new TableRow<>();
+            row.selectedProperty().addListener((obs, wasSelected, isSelected) ->
+                    row.setStyle(isSelected
+                            ? "-fx-background-color: rgba(201,168,76,0.08);"
+                            : "-fx-background-color: #181818;")
+            );
+            return row;
+        });
+
+        roomTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
     }
 
     private void setupReservationTable() {

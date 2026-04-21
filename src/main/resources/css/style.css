@@ -1,15 +1,21 @@
-/* ═══════════════════════════════════════════════
-   ReserveIt — Dark Luxury Hotel Theme
-   ═══════════════════════════════════════════════ */
 
-/* ── ROOT ─────────────────────────────────────── */
 .root {
     -fx-background-color: #0f0f0f;
     -fx-font-family: "Segoe UI";
     -fx-font-size: 13px;
+
+    /* ✅ these force dark theme on ALL controls globally */
+    -fx-base: #181818;
+    -fx-control-inner-background: #222222;
+    -fx-control-inner-background-alt: #1e1e1e;
+    -fx-accent: #c9a84c;
+    -fx-focus-color: #c9a84c;
+    -fx-faint-focus-color: rgba(201,168,76,0.1);
+    -fx-text-background-color: #f0ece4;
+    -fx-text-inner-color: #f0ece4;
+    -fx-text-fill: #f0ece4;
 }
 
-/* ── TOP BAR ──────────────────────────────────── */
 .top-bar {
     -fx-background-color: #181818;
     -fx-border-color: #2a2a2a;
@@ -294,16 +300,6 @@
     -fx-text-fill: #c94c4c;
 }
 
-/* ── TABLE ────────────────────────────────────── */
-.main-table {
-    -fx-background-color: #181818;
-    -fx-border-color: #2a2a2a;
-    -fx-border-width: 1px;
-    -fx-border-radius: 8px;
-    -fx-background-radius: 8px;
-    -fx-padding: 0;
-}
-
 .main-table .column-header-background {
     -fx-background-color: #222222;
     -fx-border-color: #2a2a2a;
@@ -311,9 +307,8 @@
 }
 
 .main-table .column-header {
-    -fx-background-color: transparent;
+    -fx-background-color: #222222;
     -fx-border-color: transparent;
-    -fx-size: 36px;
 }
 
 .main-table .column-header .label {
@@ -323,18 +318,50 @@
     -fx-padding: 0 14 0 14;
 }
 
-.main-table .table-cell {
-    -fx-text-fill: #f0ece4;
-    -fx-font-size: 12px;
-    -fx-padding: 11 14 11 14;
-    -fx-border-color: transparent transparent #1e1e1e transparent;
+/* fix the corner button (top-right empty cell) */
+.main-table .filler {
+    -fx-background-color: #222222;
+    -fx-border-color: #2a2a2a;
     -fx-border-width: 0 0 1 0;
-    -fx-background-color: transparent;
+}
+
+/* fix table background */
+.main-table {
+    -fx-control-inner-background: #181818;
+    -fx-control-inner-background-alt: #181818;
 }
 
 .main-table .table-row-cell {
-    -fx-background-color: transparent;
+    -fx-control-inner-background: #181818;
+    -fx-control-inner-background-alt: #181818;
+    -fx-background-color: #181818;
     -fx-border-color: transparent;
+    -fx-table-cell-border-color: #1e1e1e;
+}
+
+.main-table .table-row-cell:odd {
+    -fx-background-color: #181818;
+    -fx-control-inner-background: #181818;
+}
+
+.main-table .table-row-cell:even {
+    -fx-background-color: #1a1a1a;
+    -fx-control-inner-background: #1a1a1a;
+}
+
+/* fix table rows */
+.main-table .table-row-cell {
+    -fx-background-color: #181818;
+    -fx-border-color: transparent;
+    -fx-table-cell-border-color: transparent;
+}
+
+.main-table .table-row-cell:odd {
+    -fx-background-color: #181818;
+}
+
+.main-table .table-row-cell:even {
+    -fx-background-color: #181818;
 }
 
 .main-table .table-row-cell:hover {
@@ -345,22 +372,34 @@
     -fx-background-color: rgba(201, 168, 76, 0.08);
 }
 
+.main-table .table-cell {
+    -fx-text-fill: #f0ece4;  /* ✅ force light text */
+    -fx-font-size: 12px;
+    -fx-padding: 11 14 11 14;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent #1e1e1e transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+
 .main-table .table-row-cell:selected .table-cell {
     -fx-text-fill: #f0ece4;
 }
 
-.main-table .placeholder .label {
-    -fx-text-fill: #7a7570;
+.main-table .table-cell:selected {
+    -fx-text-fill: #f0ece4;
 }
 
-/* scrollbar inside table */
+/* fix placeholder text */
+.main-table .placeholder .label {
+    -fx-text-fill: #7a7570;
+    -fx-font-size: 12px;
+}
+
+/* fix scrollbar */
 .main-table .scroll-bar:vertical {
     -fx-background-color: transparent;
     -fx-pref-width: 6px;
-}
-
-.main-table .scroll-bar:vertical .track {
-    -fx-background-color: transparent;
 }
 
 .main-table .scroll-bar:vertical .thumb {
@@ -368,7 +407,15 @@
     -fx-background-radius: 3px;
 }
 
-/* ── BADGES ───────────────────────────────────── */
+.main-table .scroll-bar:vertical .track {
+    -fx-background-color: transparent;
+}
+
+/* hide horizontal scrollbar */
+.main-table .scroll-bar:horizontal {
+    -fx-pref-height: 0;
+    -fx-opacity: 0;
+}
 .badge {
     -fx-padding: 2 8 2 8;
     -fx-background-radius: 10px;
@@ -623,4 +670,35 @@
     -fx-font-size: 18px;
     -fx-font-weight: bold;
     -fx-text-fill: #f0ece4;
+}
+
+/* ✅ force dark on ALL table internals */
+.table-view {
+    -fx-background-color: #181818;
+    -fx-control-inner-background: #181818;
+    -fx-control-inner-background-alt: #181818;
+}
+
+.table-view .virtual-flow {
+    -fx-background-color: #181818;
+}
+
+.table-view .virtual-flow .clipped-container {
+    -fx-background-color: #181818;
+}
+
+.table-view .virtual-flow .clipped-container .sheet {
+    -fx-background-color: #181818;
+}
+
+.table-row-cell {
+    -fx-background-color: #181818;
+    -fx-control-inner-background: #181818;
+    -fx-text-fill: #f0ece4;
+    -fx-table-cell-border-color: #1e1e1e;
+}
+
+.table-cell {
+    -fx-text-fill: #f0ece4;
+    -fx-background-color: transparent;
 }
