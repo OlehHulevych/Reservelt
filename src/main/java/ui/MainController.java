@@ -2,6 +2,8 @@ package ui;
 
 import DTOs.ReservationDTO;
 import javafx.application.Platform;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
@@ -28,6 +30,7 @@ import service.ReservationService;
 import service.RoomService;
 import util.CalendarGridPane;
 import util.ClockService;
+import util.TableFactory;
 
 import java.io.File;
 import java.time.LocalDate;
@@ -196,154 +199,60 @@ public class MainController {
                         data.getValue().photoList().size()
                 )
         );
+        colRoomActions.setCellFactory(col->TableFactory.actionCell(
+                (room,index)->onEditRoom(room),
+                (room, index) ->onDeleteRoom(room)
+        ));
 
-        // gold room number
-        colRoomNumber.setCellFactory(col -> new TableCell<>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                    setStyle("-fx-background-color: transparent;");
-                } else {
-                    setText(item);
-                    setStyle(
-                            "-fx-font-weight: bold;" +
-                                    "-fx-text-fill: #c9a84c;" +
-                                    "-fx-font-size: 15px;" +
-                                    "-fx-background-color: transparent;"
-                    );
-                }
-            }
-        });
-
-        colRoomType.setCellFactory(col -> new TableCell<>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                    setStyle("-fx-background-color: transparent;");
-                } else {
-                    setText(item);
-                    setStyle("-fx-text-fill: #f0ece4; -fx-background-color: transparent;");
-                }
-            }
-        });
-
-        colRoomCap.setCellFactory(col -> new TableCell<>() {
-            @Override
-            protected void updateItem(Integer item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                    setStyle("-fx-background-color: transparent;");
-                } else {
-                    setText(String.valueOf(item));
-                    setStyle("-fx-text-fill: #f0ece4; -fx-background-color: transparent;");
-                }
-            }
-        });
-
-        colRoomPrice.setCellFactory(col -> new TableCell<>() {
-            @Override
-            protected void updateItem(Double item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                    setStyle("-fx-background-color: transparent;");
-                } else {
-                    setText(item + " CZK");
-                    setStyle("-fx-text-fill: #f0ece4; -fx-background-color: transparent;");
-                }
-            }
-        });
-
-        colRoomPhotos.setCellFactory(col -> new TableCell<>() {
-            @Override
-            protected void updateItem(Integer item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                    setStyle("-fx-background-color: transparent;");
-                } else {
-                    setText(String.valueOf(item));
-                    setStyle("-fx-text-fill: #7a7570; -fx-background-color: transparent;");
-                }
-            }
-        });
-
-        // action buttons
-        colRoomActions.setCellFactory(col -> new TableCell<>() {
-            private final Button editBtn   = new Button("✎");
-            private final Button deleteBtn = new Button("✕");
-            private final HBox   box       = new HBox(6, editBtn, deleteBtn);
-
-            {
-                editBtn.getStyleClass().add("btn-icon");
-                deleteBtn.getStyleClass().addAll("btn-icon", "btn-icon-delete");
-                box.setAlignment(Pos.CENTER_LEFT);
-
-                editBtn.setOnAction(e -> {
-                    Room room = getTableView().getItems().get(getIndex());
-                    onEditRoom(room);
-                });
-                deleteBtn.setOnAction(e -> {
-                    Room room = getTableView().getItems().get(getIndex());
-                    onDeleteRoom(room);
-                });
-            }
-
-            @Override
-            protected void updateItem(Void item, boolean empty) {
-                super.updateItem(item, empty);
-                setStyle("-fx-background-color: transparent;");
-                setGraphic(empty ? null : box);
-            }
-        });
-
-        roomTable.setRowFactory(tv -> {
-            TableRow<Room> row = new TableRow<>();
-            row.selectedProperty().addListener((obs, wasSelected, isSelected) ->
-                    row.setStyle(isSelected
-                            ? "-fx-background-color: rgba(201,168,76,0.08);"
-                            : "-fx-background-color: #181818;")
-            );
-            return row;
-        });
+        roomTable.setRowFactory(tv-> TableFactory.darkRow());
 
         roomTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
     }
 
     private void setupReservationTable() {
-        colResId.setCellValueFactory(new PropertyValueFactory<>("id"));
-
+        colResId.setCellValueFactory(data ->
+                new SimpleObjectProperty<>(data.getValue().id())
+        );
         colResGuest.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleStringProperty(
-                        data.getValue().guestName() != null
-                                ? data.getValue().guestName() : "—"
-                )
+                new SimpleStringProperty(data.getValue().guestName())
         );
-
         colResRoom.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleStringProperty(
-                        data.getValue().number() != null
-                                ? data.getValue().number() : "—"
-                )
+                new SimpleStringProperty(data.getValue().number())
+        );
+        colResCheckIn.setCellValueFactory(data ->
+                new SimpleObjectProperty<>(data.getValue().checkIn())
+        );
+        colResCheckOut.setCellValueFactory(data ->
+                new SimpleObjectProperty<>(data.getValue().checkOut())
+        );
+        colResStatus.setCellValueFactory(data ->
+                new SimpleObjectProperty<>(data.getValue().status())
         );
 
-        colResCheckIn.setCellValueFactory(new PropertyValueFactory<>("checkIn"));
-        colResCheckOut.setCellValueFactory(new PropertyValueFactory<>("checkOut"));
-        colResStatus.setCellValueFactory(new PropertyValueFactory<>("status"));
+        colResId.setCellFactory(col      -> TableFactory.darkCell(
+                item -> String.valueOf(item), "-fx-text-fill: #7a7570;"
+        ));
+        colResGuest.setCellFactory(col   -> TableFactory.darkCell(
+                item -> item, "-fx-text-fill: #f0ece4;"
+        ));
+        colResRoom.setCellFactory(col    -> TableFactory.darkCell(
+                item -> item, "-fx-font-weight: bold; -fx-text-fill: #c9a84c;"
+        ));
+        colResCheckIn.setCellFactory(col -> TableFactory.darkCell(
+                item -> item.toString(), "-fx-text-fill: #f0ece4;"
+        ));
+        colResCheckOut.setCellFactory(col -> TableFactory.darkCell(
+                item -> item.toString(), "-fx-text-fill: #f0ece4;"
+        ));
 
-        // coloured status text
+        // status with colour
         colResStatus.setCellFactory(col -> new TableCell<>() {
             @Override
             protected void updateItem(ReservationStatus status, boolean empty) {
                 super.updateItem(status, empty);
                 if (empty || status == null) {
                     setText(null);
-                    setStyle("");
+                    setStyle("-fx-background-color: transparent;");
                 } else {
                     setText(status.name());
                     String color = switch (status) {
@@ -352,112 +261,52 @@ public class MainController {
                         case CANCELLED -> "#7a7570";
                         case COMPLETED -> "#7a7570";
                     };
-                    setStyle("-fx-text-fill: " + color + "; -fx-font-weight: 500;");
+                    setStyle("-fx-text-fill: " + color +
+                            "; -fx-font-weight: 500; -fx-background-color: transparent;");
                 }
             }
         });
 
-        // cancel + delete buttons
-        colResActions.setCellFactory(col -> new TableCell<>() {
-            private final Button cancelBtn = new Button("Cancel");
-            private final Button deleteBtn = new Button("✕");
-            private final HBox   box       = new HBox(6, cancelBtn, deleteBtn);
+        colResActions.setCellFactory(col -> TableFactory.deleteCell(
+                (dto, index) -> onDeleteReservation(dto)
+        ));
 
-            {
-                cancelBtn.getStyleClass().add("btn-ghost");
-                cancelBtn.setStyle("-fx-font-size: 10px; -fx-padding: 3 8 3 8;");
-                deleteBtn.getStyleClass().addAll("btn-icon", "btn-icon-delete");
-                box.setAlignment(Pos.CENTER_LEFT);
-
-                cancelBtn.setOnAction(e -> {
-                    ReservationDTO r = getTableView().getItems().get(getIndex());
-                    if (r.status() != ReservationStatus.CANCELLED) {
-                        reservationService.cancel(r.id());
-                    }
-                });
-
-                deleteBtn.setOnAction(e -> {
-                    ReservationDTO r = getTableView().getItems().get(getIndex());
-                    onDeleteReservation(r);
-                });
-            }
-
-            @Override
-            protected void updateItem(Void item, boolean empty) {
-                super.updateItem(item, empty);
-                setGraphic(empty ? null : box);
-            }
-        });
+        reservationTable.setRowFactory(tv -> TableFactory.darkRow());
+        reservationTable.setColumnResizePolicy(
+                TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS
+        );
     }
 
     private void setupGuestTable() {
-        colGuestName.setCellValueFactory(data-> new javafx.beans.property.SimpleStringProperty(data.getValue().name()));
-        colGuestEmail.setCellValueFactory(data -> new javafx.beans.property.SimpleStringProperty(data.getValue().email()));
-        colGuestPhone.setCellValueFactory(data->new javafx.beans.property.SimpleStringProperty(data.getValue().phone()));
+        colGuestName.setCellValueFactory(data ->
+                new SimpleStringProperty(data.getValue().name())
+        );
+        colGuestEmail.setCellValueFactory(data ->
+                new SimpleStringProperty(data.getValue().email())
+        );
+        colGuestPhone.setCellValueFactory(data ->
+                new SimpleStringProperty(data.getValue().phone())
+        );
 
-        colGuestName.setCellFactory(col -> new TableCell<>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                setText(empty || item == null ? null : item);
-                setStyle(empty ? "-fx-background-color: transparent;"
-                        : "-fx-text-fill: #f0ece4; -fx-background-color: transparent;");
+        colGuestName.setCellFactory(col  -> TableFactory.darkCell(
+                item -> item, "-fx-text-fill: #f0ece4;"
+        ));
+        colGuestEmail.setCellFactory(col -> TableFactory.darkCell(
+                item -> item, "-fx-text-fill: #7a7570;"
+        ));
+        colGuestPhone.setCellFactory(col -> TableFactory.darkCell(
+                item -> item, "-fx-text-fill: #7a7570;"
+        ));
 
-            }
-        });
-        colGuestEmail.setCellFactory(col -> new TableCell<>() {
-            @Override
-            protected void updateItem(String item, boolean empty){
-                super.updateItem(item, empty);
-                setText(empty || item==null?null:item);
-                setStyle(empty ? "-fx-background-color: transparent;"
-                        : "-fx-text-fill: #f0ece4; -fx-background-color: transparent;");
+        colGuestAct.setCellValueFactory(data ->
+                new SimpleObjectProperty<>(null)
+        );
+        colGuestAct.setCellFactory(col -> TableFactory.deleteCell(
+                (guest, index) -> onDeleteGuest(guest)
+        ));
 
-            }
-        });
-        colGuestPhone.setCellFactory(col -> new TableCell<>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                setText(empty || item == null ? null : item);
-                setStyle(empty ? "-fx-background-color: transparent;"
-                        : "-fx-text-fill: #7a7570; -fx-background-color: transparent;");
-            }
-        });
-        colGuestAct.setCellValueFactory(data -> new javafx.beans.property.SimpleObjectProperty<>(null));
-
-        colGuestAct.setCellFactory(col -> new TableCell<>() {
-            private final Button deleteBtn = new Button("✕");
-
-            {
-                deleteBtn.getStyleClass().addAll("btn-icon", "btn-icon-delete");
-                deleteBtn.setOnAction(e -> {
-                    int index = getIndex();
-                    if (index < 0 || index >= getTableView().getItems().size()) return;
-                    Guest guest = getTableView().getItems().get(index);
-                    onDeleteGuest(guest);
-                });
-            }
-
-            @Override
-            protected void updateItem(Void item, boolean empty) {
-                super.updateItem(item, empty);
-                setStyle("-fx-background-color: transparent;");
-                setGraphic(empty ? null : deleteBtn);
-            }
-        });
-        guestTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        guestTable.setRowFactory(tv->{
-            TableRow<Guest> row = new TableRow<>();
-            row.selectedProperty().addListener((obs, was, isSelected)->{
-                row.setStyle(isSelected
-                        ? "-fx-background-color: rgba(201,168,76,0.08);"
-                        : "-fx-background-color: #181818;");
-            });
-            return row;
-        });
-
-
+        guestTable.setRowFactory(tv -> TableFactory.darkRow());
+        guestTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
     }
 
     @FXML
