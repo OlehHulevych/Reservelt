@@ -115,7 +115,8 @@ public class LoginController {
             RegistrationController controller = loader.getController();
 
             controller.setUserRepository(userRepository);
-
+            controller.setAuthorizationService(authorizationService);
+            controller.setOnLoginSuccess(onLoginSuccess);
             Stage stage = (Stage) loginButton.getScene().getWindow();
             stage.setScene(scene);
             stage.setTitle("ReserveIt — Register");

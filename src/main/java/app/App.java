@@ -4,10 +4,12 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import repository.GuestRepository;
 import repository.ReservationRepository;
 import repository.RoomRepository;
 import repository.UserRepository;
 import service.AuthorizationService;
+import service.GuestService;
 import service.ReservationService;
 import service.RoomService;
 import ui.LoginController;
@@ -26,10 +28,12 @@ public class App extends Application {
         RoomRepository        roomRepo = new RoomRepository();
         ReservationRepository resRepo  = new ReservationRepository();
         UserRepository        userRepo = new UserRepository();
+        GuestRepository       guestRepo = new GuestRepository();
 
         RoomService          roomService          = new RoomService(roomRepo);
         ReservationService   reservationService   = new ReservationService(resRepo);
         AuthorizationService authorizationService = new AuthorizationService(userRepo);
+        GuestService        guestService          = new GuestService(guestRepo);
         ClockService         clockService         = new ClockService();
         createDefaultAdminIfNeeded(userRepo);
         FXMLLoader loginLoader = new FXMLLoader(
@@ -38,6 +42,7 @@ public class App extends Application {
         Scene loginScene = new Scene(loginLoader.load(), 800, 600);
 
         LoginController loginController = loginLoader.getController();
+
         loginController.setAuthService(authorizationService);
         loginController.setUserRepository(userRepo);
         loginController.setOnLoginSuccess(() -> {
@@ -52,6 +57,7 @@ public class App extends Application {
                 mainController.setReservationService(reservationService);
                 mainController.setAuthService(authorizationService);
                 mainController.setClockService(clockService);
+                mainController.setGuestService(guestService);
 
                 stage.setScene(mainScene);
                 stage.setTitle("ReserveIt");

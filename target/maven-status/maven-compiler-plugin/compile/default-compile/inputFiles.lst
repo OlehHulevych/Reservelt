@@ -11,7 +11,9 @@ E:\CVUT\hulevole\src\main\java\Exceptions\ReservationConflictException.java
 E:\CVUT\hulevole\src\main\java\util\HibernateUtil.java
 E:\CVUT\hulevole\src\main\java\DTOs\StaffDTO.java
 E:\CVUT\hulevole\src\main\java\Requests\ReservationRequest.java
+E:\CVUT\hulevole\src\main\java\ui\GuestController.java
 E:\CVUT\hulevole\src\main\java\repository\GuestRepository.java
+E:\CVUT\hulevole\src\main\java\service\GuestService.java
 E:\CVUT\hulevole\src\main\java\util\ClockService.java
 E:\CVUT\hulevole\src\main\java\Exceptions\RoomNotFoundException.java
 E:\CVUT\hulevole\src\main\java\model\RoomPhoto.java

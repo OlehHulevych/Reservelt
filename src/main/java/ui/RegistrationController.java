@@ -9,7 +9,7 @@ import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import repository.UserRepository;
-
+import service.AuthorizationService;
 
 
 public class RegistrationController {
@@ -24,7 +24,10 @@ public class RegistrationController {
     @FXML private Label successLabel;
     @FXML private Button registerBtn;
 
+    public AuthorizationService authorizationService;
     private UserRepository userRepository;
+    public Runnable onLoginSuccess;
+
 
     @FXML
     public void initialize(){
@@ -35,6 +38,8 @@ public class RegistrationController {
     public void setUserRepository(UserRepository userRepository){
         this.userRepository = userRepository;
     }
+    public void setAuthorizationService(AuthorizationService authorizationService){this.authorizationService = authorizationService;}
+    public void setOnLoginSuccess(Runnable onLoginSuccess){this.onLoginSuccess = onLoginSuccess;}
     @FXML
     private void onRegister(){
         if(!validate()) return;
@@ -72,8 +77,13 @@ public class RegistrationController {
     private void onBackToLogin(){
         try{
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/login.fxml"));
+            Scene scene = new Scene(loader.load(), 800, 600);
+            LoginController loginController = loader.getController();
+            loginController.setAuthService(authorizationService);
+            loginController.setUserRepository(userRepository);
+            loginController.setOnLoginSuccess(onLoginSuccess);
             Stage stage  = (Stage) registerBtn.getScene().getWindow();
-            stage.setScene(new Scene(loader.load(),800,600));
+            stage.setScene(scene);
             stage.setTitle("Reservelt-login");
         }
         catch (Exception e){

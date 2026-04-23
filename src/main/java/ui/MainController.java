@@ -23,6 +23,7 @@ import model.Room;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import service.AuthorizationService;
+import service.GuestService;
 import service.ReservationService;
 import service.RoomService;
 import util.CalendarGridPane;
@@ -38,18 +39,16 @@ public class MainController {
 
     private static final Logger logger = LoggerFactory.getLogger(MainController.class);
 
-    // ── services ──────────────────────────────────────────────
     private RoomService        roomService;
     private ReservationService reservationService;
     private AuthorizationService        authService;
     private ClockService       clockService;
+    private GuestService guestService;
 
-    // ── top bar ───────────────────────────────────────────────
     @FXML private Label clockLabel;
     @FXML private Label userNameLabel;
     @FXML private Label userInitialsLabel;
 
-    // ── nav ───────────────────────────────────────────────────
     @FXML private Button navRooms;
     @FXML private Button navReservations;
     @FXML private Button navGuests;
@@ -57,18 +56,16 @@ public class MainController {
     @FXML private Button tabReservations;
     @FXML private Button tabGuests;
 
-    // ── panels ────────────────────────────────────────────────
+
     @FXML private HBox roomsPanel;
     @FXML private VBox reservationsPanel;
     @FXML private VBox guestsPanel;
 
-    // ── stat labels ───────────────────────────────────────────
     @FXML private Label statTotal;
     @FXML private Label statAvailable;
     @FXML private Label statOccupied;
     @FXML private Label statPending;
 
-    // ── rooms table ───────────────────────────────────────────
     @FXML private TextField          roomSearchField;
     @FXML private TableView<Room>    roomTable;
     @FXML private TableColumn<Room, String>  colRoomNumber;
@@ -78,7 +75,6 @@ public class MainController {
     @FXML private TableColumn<Room, Integer> colRoomPhotos;
     @FXML private TableColumn<Room, Void>    colRoomActions;
 
-    // ── room form ─────────────────────────────────────────────
     @FXML private VBox             roomFormPanel;
     @FXML private Label            formTitle;
     @FXML private TextField        roomNumberField;
@@ -89,7 +85,6 @@ public class MainController {
     @FXML private Label            photosSelectedLabel;
     @FXML private Button           saveRoomBtn;
 
-    // ── reservations table ────────────────────────────────────
     @FXML private TextField               resSearchField;
     @FXML private DatePicker              resFromDate;
     @FXML private DatePicker              resToDate;
@@ -102,7 +97,6 @@ public class MainController {
     @FXML private TableColumn<ReservationDTO, ReservationStatus> colResStatus;
     @FXML private TableColumn<ReservationDTO, Void>              colResActions;
 
-    // ── guests table ──────────────────────────────────────────
     @FXML private TextField        guestSearchField;
     @FXML private TableView<Guest> guestTable;
     @FXML private TableColumn<Guest, String> colGuestName;
@@ -110,11 +104,9 @@ public class MainController {
     @FXML private TableColumn<Guest, String> colGuestPhone;
     @FXML private TableColumn<Guest, Void>   colGuestAct;
 
-    // ── calendar ──────────────────────────────────────────────
     private CalendarGridPane calendarGrid;
     private Label            monthLabel;
 
-    // ── state ─────────────────────────────────────────────────
     private List<File> selectedPhotos = new ArrayList<>();
     private Room       selectedRoom   = null;
     private boolean    isEditMode     = false;
@@ -136,7 +128,6 @@ public class MainController {
         this.roomService = roomService;
         roomTable.setItems(roomService.getRooms());
 
-        // refresh stats whenever rooms list changes
         roomService.getRooms().addListener(
                 (ListChangeListener<Room>) change -> updateStats()
         );
@@ -145,11 +136,16 @@ public class MainController {
         updateStats();
     }
 
+    public void setGuestService(GuestService guestService){
+        this.guestService = guestService;
+        guestTable.setItems(guestService.getGuests());
+        guestService.loadAll();
+    }
+
     public void setReservationService(ReservationService reservationService) {
         this.reservationService = reservationService;
         reservationTable.setItems(reservationService.getReservations());
 
-        // refresh calendar whenever reservations change
         reservationService.getReservations().addListener(
                 (ListChangeListener<ReservationDTO>) change ->
                         calendarGrid.refresh(reservationService.getReservations())
@@ -192,7 +188,7 @@ public class MainController {
         );
         colRoomPrice.setCellValueFactory(data ->
                 new javafx.beans.property.SimpleObjectProperty<>(
-                        data.getValue().pricePerNight()  // ✅ method name
+                        data.getValue().pricePerNight()
                 )
         );
         colRoomPhotos.setCellValueFactory(data ->
@@ -306,7 +302,6 @@ public class MainController {
             }
         });
 
-        // row factory
         roomTable.setRowFactory(tv -> {
             TableRow<Room> row = new TableRow<>();
             row.selectedProperty().addListener((obs, wasSelected, isSelected) ->
@@ -396,9 +391,40 @@ public class MainController {
     }
 
     private void setupGuestTable() {
-        colGuestName.setCellValueFactory(new PropertyValueFactory<>("name"));
-        colGuestEmail.setCellValueFactory(new PropertyValueFactory<>("email"));
-        colGuestPhone.setCellValueFactory(new PropertyValueFactory<>("phone"));
+        colGuestName.setCellValueFactory(data-> new javafx.beans.property.SimpleStringProperty(data.getValue().name()));
+        colGuestEmail.setCellValueFactory(data -> new javafx.beans.property.SimpleStringProperty(data.getValue().email()));
+        colGuestPhone.setCellValueFactory(data->new javafx.beans.property.SimpleStringProperty(data.getValue().phone()));
+
+        colGuestName.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : item);
+                setStyle(empty ? "-fx-background-color: transparent;"
+                        : "-fx-text-fill: #f0ece4; -fx-background-color: transparent;");
+
+            }
+        });
+        colGuestEmail.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty){
+                super.updateItem(item, empty);
+                setText(empty || item==null?null:item);
+                setStyle(empty ? "-fx-background-color: transparent;"
+                        : "-fx-text-fill: #f0ece4; -fx-background-color: transparent;");
+
+            }
+        });
+        colGuestPhone.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : item);
+                setStyle(empty ? "-fx-background-color: transparent;"
+                        : "-fx-text-fill: #7a7570; -fx-background-color: transparent;");
+            }
+        });
+        colGuestAct.setCellValueFactory(data -> new javafx.beans.property.SimpleObjectProperty<>(null));
 
         colGuestAct.setCellFactory(col -> new TableCell<>() {
             private final Button deleteBtn = new Button("✕");
@@ -406,7 +432,9 @@ public class MainController {
             {
                 deleteBtn.getStyleClass().addAll("btn-icon", "btn-icon-delete");
                 deleteBtn.setOnAction(e -> {
-                    Guest guest = getTableView().getItems().get(getIndex());
+                    int index = getIndex();
+                    if (index < 0 || index >= getTableView().getItems().size()) return;
+                    Guest guest = getTableView().getItems().get(index);
                     onDeleteGuest(guest);
                 });
             }
@@ -414,10 +442,48 @@ public class MainController {
             @Override
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
+                setStyle("-fx-background-color: transparent;");
                 setGraphic(empty ? null : deleteBtn);
             }
         });
+        guestTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        guestTable.setRowFactory(tv->{
+            TableRow<Guest> row = new TableRow<>();
+            row.selectedProperty().addListener((obs, was, isSelected)->{
+                row.setStyle(isSelected
+                        ? "-fx-background-color: rgba(201,168,76,0.08);"
+                        : "-fx-background-color: #181818;");
+            });
+            return row;
+        });
+
+
     }
+
+    @FXML
+    private void onAddGuest(){
+        try{
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/fxml/guest_form.fxml")
+            );
+
+            Stage dialog = new Stage();
+            dialog.initModality(Modality.APPLICATION_MODAL);
+            dialog.setTitle("Add guest");
+            dialog.setScene(new Scene(loader.load()));
+            dialog.setResizable(false);
+            GuestController guestController = loader.getController();
+            guestController.setGuestService(guestService);
+            guestController.setStage(dialog);
+            dialog.showAndWait();
+
+        }
+        catch (Exception e){
+            logger.error("Something went wrong {}", e.getMessage());
+        }
+    }
+
+
 
     private void setupRoomTypeCombo() {
         roomTypeCombo.setItems(FXCollections.observableArrayList(
@@ -685,11 +751,8 @@ public class MainController {
     }
 
 
-    @FXML
-    private void onAddGuest() {
-        logger.info("Add guest clicked — open guest form dialog here");
-    }
 
+    @FXML
     private void onDeleteGuest(Guest guest) {
         boolean confirmed = showConfirm(
                 "Delete Guest",
