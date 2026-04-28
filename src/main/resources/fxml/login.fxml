@@ -51,10 +51,7 @@
                managed="false"
                wrapText="true"
                maxWidth="Infinity"/>
-        <Button text="Create new account"
-                styleClass="btn-ghost"
-                onAction="#onGoToRegister"
-                maxWidth="Infinity"/>
+
 
         <!-- LOGIN BUTTON -->
         <Button fx:id="loginButton"

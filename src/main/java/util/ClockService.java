@@ -38,7 +38,6 @@ public class ClockService {
                 label.setText(LocalDateTime.now().format(FORMATTER))
         );
 
-        // then update every second
         task = scheduler.scheduleAtFixedRate(() ->
                         Platform.runLater(() ->
                                 label.setText(LocalDateTime.now().format(FORMATTER))

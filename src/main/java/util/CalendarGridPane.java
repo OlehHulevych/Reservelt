@@ -6,7 +6,6 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
-import model.Reservation;
 import model.ReservationStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

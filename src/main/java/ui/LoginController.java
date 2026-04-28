@@ -1,14 +1,9 @@
 package ui;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.stage.Stage;
-import model.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import repository.UserRepository;
 import service.AuthorizationService;
 
 public class LoginController {
@@ -20,7 +15,7 @@ public class LoginController {
 
     private AuthorizationService authorizationService;
     private Runnable onLoginSuccess;
-    private UserRepository userRepository;
+
 
     @FXML
     public void initialize(){
@@ -31,7 +26,6 @@ public class LoginController {
     public void setAuthService(AuthorizationService authService){
         this.authorizationService = authService;
     }
-    public void setUserRepository(UserRepository userRepository){this.userRepository = userRepository;}
 
     public void setOnLoginSuccess(Runnable callback){
         this.onLoginSuccess = callback;
@@ -103,28 +97,7 @@ public class LoginController {
         passwordField.setDisable(loading);
     }
 
-    @FXML
-    private void onGoToRegister() {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/registration.fxml")
-            );
 
-            Scene scene = new Scene(loader.load(), 800, 600);
-
-            RegistrationController controller = loader.getController();
-
-            controller.setUserRepository(userRepository);
-            controller.setAuthorizationService(authorizationService);
-            controller.setOnLoginSuccess(onLoginSuccess);
-            Stage stage = (Stage) loginButton.getScene().getWindow();
-            stage.setScene(scene);
-            stage.setTitle("ReserveIt — Register");
-
-        } catch (Exception e) {
-            logger.error("Failed to open registration screen", e);
-        }
-    }
 
 
 

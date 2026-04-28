@@ -11,19 +11,17 @@ import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import model.Guest;
-import model.Reservation;
 import model.ReservationStatus;
 import model.Room;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import repository.UserRepository;
 import service.AuthorizationService;
 import service.GuestService;
 import service.ReservationService;
@@ -43,10 +41,13 @@ public class MainController {
     private static final Logger logger = LoggerFactory.getLogger(MainController.class);
 
     private RoomService        roomService;
+    private UserRepository userRepo;
     private ReservationService reservationService;
     private AuthorizationService        authService;
     private ClockService       clockService;
     private GuestService guestService;
+    private StaffController staffController;
+    private Runnable onRegisterSuccess;
 
     @FXML private Label clockLabel;
     @FXML private Label userNameLabel;
@@ -55,14 +56,18 @@ public class MainController {
     @FXML private Button navRooms;
     @FXML private Button navReservations;
     @FXML private Button navGuests;
+    @FXML private Button navStaff;
     @FXML private Button tabRooms;
     @FXML private Button tabReservations;
     @FXML private Button tabGuests;
+    @FXML private Button tabStaff;
 
 
     @FXML private HBox roomsPanel;
     @FXML private VBox reservationsPanel;
     @FXML private VBox guestsPanel;
+    @FXML private VBox staffPanel;
+
 
     @FXML private Label statTotal;
     @FXML private Label statAvailable;
@@ -87,7 +92,6 @@ public class MainController {
     @FXML private Button           selectPhotosBtn;
     @FXML private Label            photosSelectedLabel;
     @FXML private Button           saveRoomBtn;
-
     @FXML private TextField               resSearchField;
     @FXML private DatePicker              resFromDate;
     @FXML private DatePicker              resToDate;
@@ -123,6 +127,7 @@ public class MainController {
         setupRoomTypeCombo();
         setupCalendar();
         showPanel("rooms");
+
     }
 
 
@@ -139,10 +144,33 @@ public class MainController {
         updateStats();
     }
 
+    public void setOnRegisterSuccess(Runnable onRegisterSuccess){
+        this.onRegisterSuccess = onRegisterSuccess;
+    }
+
+
+
+    public void setUserRepo(UserRepository userRepo){
+
+        this.userRepo = userRepo;
+        setupStaffPanel();
+    }
+
     public void setGuestService(GuestService guestService){
         this.guestService = guestService;
         guestTable.setItems(guestService.getGuests());
         guestService.loadAll();
+    }
+
+    private void applyRolePermission(){
+        boolean isAdmin = authService.isAdmin();
+        navStaff.setVisible(isAdmin);
+        navStaff.setManaged(isAdmin);
+        tabStaff.setVisible(isAdmin);
+        tabStaff.setManaged(isAdmin);
+
+
+        logger.info("Permission applied for {} ", authService.getLoggedInUser());
     }
 
     public void setReservationService(ReservationService reservationService) {
@@ -163,6 +191,7 @@ public class MainController {
             String username = authService.getLoggedInUser().username();
             userNameLabel.setText(username);
             userInitialsLabel.setText(buildInitials(username));
+            applyRolePermission();
         }
     }
 
@@ -245,7 +274,6 @@ public class MainController {
                 item -> item.toString(), "-fx-text-fill: #f0ece4;"
         ));
 
-        // status with colour
         colResStatus.setCellFactory(col -> new TableCell<>() {
             @Override
             protected void updateItem(ReservationStatus status, boolean empty) {
@@ -334,6 +362,30 @@ public class MainController {
 
 
 
+
+    private void setupStaffPanel() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/fxml/staff.fxml")
+            );
+            VBox staffContent = loader.load();
+            staffPanel.getChildren().clear();
+            staffPanel.getChildren().add(staffContent);
+
+            staffController = loader.getController();
+            staffController.setAuthorizationService(authService);
+            staffController.setUserRepository(userRepo);
+
+
+
+
+        } catch (Exception e) {
+            logger.error("Failed to load staff panel", e);
+        }
+    }
+
+
+
     private void setupRoomTypeCombo() {
         roomTypeCombo.setItems(FXCollections.observableArrayList(
                 "Deluxe", "Standard", "Suite", "Economy"
@@ -388,15 +440,25 @@ public class MainController {
     @FXML private void onNavRooms()        { showPanel("rooms"); }
     @FXML private void onNavReservations() { showPanel("reservations"); }
     @FXML private void onNavGuests()       { showPanel("guests"); }
+    @FXML
+    private void onNavStaff() {
+        if (!authService.isAdmin()) {
+            logger.warn("Access denied — staff panel requires admin role");
+            showError("Access Denied", "Only administrators can access staff management.");
+            return;
+        }
+        showPanel("staff");
+    }
 
     private void showPanel(String panel) {
 
         setPanel(roomsPanel, false);
         setPanel(reservationsPanel, false);
         setPanel(guestsPanel, false);
+        setPanel(staffPanel, false);
 
-        List.of(tabRooms, tabReservations, tabGuests,
-                        navRooms, navReservations, navGuests)
+        List.of(tabRooms, tabReservations, tabGuests, tabStaff,
+                        navRooms, navReservations, navGuests,navStaff)
                 .forEach(b -> b.getStyleClass().remove("active"));
 
         switch (panel) {
@@ -414,6 +476,11 @@ public class MainController {
                 setPanel(guestsPanel, true);
                 tabGuests.getStyleClass().add("active");
                 navGuests.getStyleClass().add("active");
+            }
+            case "staff" -> {
+                setPanel(staffPanel, true);
+                tabStaff.getStyleClass().add("active");
+                navStaff.getStyleClass().add("active");
             }
         }
     }

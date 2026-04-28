@@ -13,6 +13,7 @@ import service.AuthorizationService;
 
 
 public class RegistrationController {
+    private Runnable onRegisterSuccess;
     private static final Logger logger = LoggerFactory.getLogger(RegistrationController.class);
     @FXML private TextField usernameField;
     @FXML private TextField emailField;
@@ -38,6 +39,9 @@ public class RegistrationController {
     public void setUserRepository(UserRepository userRepository){
         this.userRepository = userRepository;
     }
+    public void setOnRegisterSuccess(Runnable callback){
+        this.onRegisterSuccess = callback;
+    }
     public void setAuthorizationService(AuthorizationService authorizationService){this.authorizationService = authorizationService;}
     public void setOnLoginSuccess(Runnable onLoginSuccess){this.onLoginSuccess = onLoginSuccess;}
     @FXML
@@ -45,6 +49,8 @@ public class RegistrationController {
         if(!validate()) return;
         setLoading(true);
         hideMessages();
+
+
 
         String username = usernameField.getText().trim();
         String email = emailField.getText().trim();
@@ -57,10 +63,17 @@ public class RegistrationController {
                     setLoading(false);
                     if (result.isPresent()) {
                         showSuccess("Account created! You can now log in.");
-                        clearFrom();
+                        clearForm();
                         logger.info("User {} registered as {}", username, role);
                     } else {
                         showError("Failed to create account. Username may already exist.");
+                    }
+                    if (result.isPresent()) {
+                        showSuccess("Account created!");
+                        clearForm();
+                        if (onRegisterSuccess != null) {
+                            onRegisterSuccess.run();
+                        }
                     }
                 }))
                 .exceptionally(e -> {
@@ -80,7 +93,6 @@ public class RegistrationController {
             Scene scene = new Scene(loader.load(), 800, 600);
             LoginController loginController = loader.getController();
             loginController.setAuthService(authorizationService);
-            loginController.setUserRepository(userRepository);
             loginController.setOnLoginSuccess(onLoginSuccess);
             Stage stage  = (Stage) registerBtn.getScene().getWindow();
             stage.setScene(scene);
@@ -124,7 +136,7 @@ public class RegistrationController {
         return true;
     }
 
-    private void clearFrom(){
+    private void clearForm(){
         usernameField.clear();
         emailField.clear();
         phoneField.clear();

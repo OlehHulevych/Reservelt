@@ -92,10 +92,7 @@
                 onAction="#onRegister"
                 maxWidth="Infinity"/>
 
-        <Button text="Back to Login"
-                styleClass="btn-ghost"
-                onAction="#onBackToLogin"
-                maxWidth="Infinity"/>
+
 
     </VBox>
 </StackPane>

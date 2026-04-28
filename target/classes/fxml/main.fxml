@@ -82,12 +82,10 @@
                         <VBox.margin><Insets top="16" bottom="4"/></VBox.margin>
                     </Label>
 
-                    <Button text="  Staff"
+                    <Button fx:id="navStaff"
+                            text="  Staff"
                             styleClass="nav-item"
-                            maxWidth="Infinity"/>
-
-                    <Button text="  Settings"
-                            styleClass="nav-item"
+                            onAction="#onNavStaff"
                             maxWidth="Infinity"/>
                 </VBox>
 
@@ -123,6 +121,10 @@
                             text="Guests"
                             styleClass="tab-button"
                             onAction="#onNavGuests"/>
+                    <Button fx:id="tabStaff"
+                            text="Staff"
+                            styleClass="tab-button"
+                            onAction="#onNavStaff"/>
                 </HBox>
 
                 <!-- PANEL CONTAINER -->
@@ -360,7 +362,11 @@
                         </TableView>
 
                     </VBox>
-
+                    <VBox fx:id="staffPanel"
+                          styleClass="content-area"
+                          spacing="16"
+                          visible="false"
+                          managed="false"/>
                 </StackPane>
             </VBox>
         </HBox>

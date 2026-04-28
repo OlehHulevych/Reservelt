@@ -1,6 +1,7 @@
 package service;
 
 
+import enums.Role;
 import model.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,6 +61,10 @@ public class AuthorizationService {
                     logger.error("Login error", e);
                     return false;
                 });
+    }
+
+    public boolean isAdmin(){
+        return loggedInUser !=null && loggedInUser.role() == Role.ADMIN;
     }
 
     public  void logout(){

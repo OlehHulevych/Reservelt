@@ -54,7 +54,6 @@ public class PhotoService {
 
             try {
                 String extension  = getExtension(photo.getName());
-                // ✅ index i makes filename unique even if millis are same
                 String fileName   = "room_" + roomId + "_" + i + "_" +
                         System.currentTimeMillis() + "." + extension;
                 String targetPath = PHOTOS_DIR + fileName;

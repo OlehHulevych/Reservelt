@@ -44,7 +44,6 @@ public class App extends Application {
         LoginController loginController = loginLoader.getController();
 
         loginController.setAuthService(authorizationService);
-        loginController.setUserRepository(userRepo);
         loginController.setOnLoginSuccess(() -> {
             try {
                 FXMLLoader mainLoader = new FXMLLoader(
@@ -58,6 +57,8 @@ public class App extends Application {
                 mainController.setAuthService(authorizationService);
                 mainController.setClockService(clockService);
                 mainController.setGuestService(guestService);
+                mainController.setUserRepo(userRepo);
+
 
                 stage.setScene(mainScene);
                 stage.setTitle("ReserveIt");

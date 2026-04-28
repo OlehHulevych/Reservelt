@@ -1,7 +1,6 @@
 package ui;
 
-import DTOs.ReservationDTO;
-import Requests.GuestRequest;
+
 import Requests.ReservationRequest;
 import model.Guest;
 import model.Room;
@@ -106,9 +105,7 @@ public class ReservationController {
         this.stage = stage;
     }
 
-    // ══════════════════════════════════════════════════════════
-    // SETUP
-    // ══════════════════════════════════════════════════════════
+
 
     private void setupStatusCombo() {
         statusCombo.setItems(FXCollections.observableArrayList(
@@ -139,11 +136,9 @@ public class ReservationController {
     }
 
     private void setupDateValidation() {
-        // check-in must be today or later
         checkInPicker.setValue(LocalDate.now());
         checkOutPicker.setValue(LocalDate.now().plusDays(1));
 
-        // auto-advance checkout when check-in changes
         checkInPicker.valueProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal != null && checkOutPicker.getValue() != null) {
                 if (!checkOutPicker.getValue().isAfter(newVal)) {
@@ -152,7 +147,6 @@ public class ReservationController {
             }
         });
 
-        // disable past dates in check-in picker
         checkInPicker.setDayCellFactory(picker -> new DateCell() {
             @Override
             public void updateItem(LocalDate date, boolean empty) {
@@ -161,7 +155,6 @@ public class ReservationController {
             }
         });
 
-        // disable dates before check-in in check-out picker
         checkOutPicker.setDayCellFactory(picker -> new DateCell() {
             @Override
             public void updateItem(LocalDate date, boolean empty) {
@@ -174,9 +167,7 @@ public class ReservationController {
         });
     }
 
-    // ══════════════════════════════════════════════════════════
-    // ACTIONS
-    // ══════════════════════════════════════════════════════════
+
 
     @FXML
     private void onConfirm() {
@@ -187,7 +178,6 @@ public class ReservationController {
         LocalDate checkIn  = checkInPicker.getValue();
         LocalDate checkOut = checkOutPicker.getValue();
 
-        // check for conflicts before saving
         if (hasConflict(room, checkIn, checkOut)) {
             showError("Room " + room.number() +
                     " is already booked for the selected dates.");
