@@ -182,7 +182,6 @@ public class StaffController {
         alert.setContentText("This action cannot be undone.");
         alert.showAndWait().ifPresent(result -> {
             if (result == ButtonType.OK) {
-                // find by username then delete by id
                 userRepository.findByUsername(dto.username())
                         .thenAccept(optUser -> {
                             if (optUser.isPresent()) {

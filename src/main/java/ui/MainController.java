@@ -32,6 +32,7 @@ import util.ClockService;
 import util.TableFactory;
 
 import java.io.File;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -49,6 +50,7 @@ public class MainController {
     private GuestService guestService;
     private StaffController staffController;
     private Runnable onRegisterSuccess;
+    private Runnable onLoginSuccess;
 
     @FXML private Label clockLabel;
     @FXML private Label userNameLabel;
@@ -704,6 +706,26 @@ public class MainController {
     }
 
     @FXML
+    public void onGuestSearch(){
+        String query = guestSearchField.getText().trim().toLowerCase();
+        if(query.isEmpty()){
+            guestTable.setItems(guestService.getGuests());
+            return;
+        }
+        guestTable.setItems(guestService.getGuests().filtered(g->g.name().toLowerCase().contains(query) || g.email().toLowerCase().contains(query) || g.phone().contains(query)));
+    }
+
+    @FXML
+    private void onResSearch(){
+        String query = resSearchField.getText().trim().toLowerCase();
+        if(query.isEmpty()){
+            reservationTable.setItems(reservationService.getReservations());
+            return;
+        }
+        reservationTable.setItems(reservationService.getReservations().filtered(r-> r.number().toLowerCase().contains(query) || r.guestName().toLowerCase().contains(query)));
+    }
+
+    @FXML
     private void onRoomSelected() {
         selectedRoom = roomTable.getSelectionModel().getSelectedItem();
     }
@@ -785,6 +807,7 @@ public class MainController {
         );
         if (confirmed) {
             logger.info("Deleting guest {}", guest.id());
+            guestService.remove(guest);
         }
     }
 
@@ -804,10 +827,28 @@ public class MainController {
         });
     }
 
+    private void openMainScreen(Stage stage) {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/fxml/main.fxml")
+            );
+            stage.setScene(new Scene(loader.load()));
+            stage.setTitle("ReserveIt");
 
+            MainController controller = loader.getController();
+            controller.setAuthService(authService);
+            controller.setRoomService(roomService);
+            controller.setUserRepo(userRepo);
+            controller.setReservationService(reservationService);
+            controller.setClockService(clockService);
+            controller.setGuestService(guestService);
+        } catch (Exception e) {
+            logger.error("Failed to load main screen", e);
+        }
+    }
 
     @FXML
-    private void onLogout() {
+    private void onLogout() throws IOException {
         if (clockService != null) clockService.stop();
         if (authService  != null) authService.logout();
 
@@ -815,9 +856,14 @@ public class MainController {
             FXMLLoader loader = new FXMLLoader(
                     getClass().getResource("/fxml/login.fxml")
             );
+
             Stage stage = (Stage) clockLabel.getScene().getWindow();
             stage.setScene(new Scene(loader.load(), 800, 600));
             stage.setTitle("ReserveIt — Login");
+
+            LoginController controller = loader.getController();
+            controller.setAuthService(authService);
+            controller.setOnLoginSuccess(() -> openMainScreen(stage)); // <-- this was missing
         } catch (Exception e) {
             logger.error("Failed to load login screen", e);
         }

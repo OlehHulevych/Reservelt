@@ -11,29 +11,22 @@
             stylesheets="@../css/style.css"
             prefWidth="1200" prefHeight="750">
 
-    <!-- ═══ TOP BAR ═══ -->
     <top>
         <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="16">
 
-            <!-- LOGO -->
             <HBox alignment="CENTER_LEFT" spacing="0">
                 <Label text="Reserve" styleClass="logo-text"/>
                 <Label text="It" styleClass="logo-text-muted"/>
             </HBox>
 
-            <!-- SEPARATOR -->
             <Region styleClass="top-separator"/>
 
-            <!-- HOTEL NAME -->
             <Label text="Grand Hotel Praha" styleClass="hotel-name-label"/>
 
-            <!-- SPACER -->
             <Region HBox.hgrow="ALWAYS"/>
 
-            <!-- CLOCK -->
             <Label fx:id="clockLabel" text="Loading..." styleClass="clock-label"/>
 
-            <!-- USER PILL -->
             <HBox styleClass="user-pill" alignment="CENTER_LEFT" spacing="8">
                 <StackPane styleClass="user-avatar">
                     <Label fx:id="userInitialsLabel" text="OH" styleClass="user-avatar-text"/>
@@ -44,14 +37,11 @@
         </HBox>
     </top>
 
-    <!-- ═══ CENTER = SIDEBAR + CONTENT ═══ -->
     <center>
         <HBox>
 
-            <!-- ─── SIDEBAR ─── -->
             <VBox styleClass="sidebar" spacing="4">
 
-                <!-- MAIN SECTION -->
                 <VBox styleClass="nav-section-padding" spacing="2">
                     <Label text="MAIN" styleClass="nav-section-label">
                         <VBox.margin><Insets top="8" bottom="4"/></VBox.margin>
@@ -76,7 +66,6 @@
                             maxWidth="Infinity"/>
                 </VBox>
 
-                <!-- ADMIN SECTION -->
                 <VBox styleClass="nav-section-padding" spacing="2">
                     <Label text="ADMIN" styleClass="nav-section-label">
                         <VBox.margin><Insets top="16" bottom="4"/></VBox.margin>
@@ -89,10 +78,8 @@
                             maxWidth="Infinity"/>
                 </VBox>
 
-                <!-- SPACER -->
                 <Region VBox.vgrow="ALWAYS"/>
 
-                <!-- LOGOUT -->
                 <VBox styleClass="nav-section-padding">
                     <Button text="  Sign Out"
                             styleClass="nav-item"
@@ -104,10 +91,8 @@
 
             </VBox>
 
-            <!-- ─── MAIN CONTENT ─── -->
             <VBox HBox.hgrow="ALWAYS">
 
-                <!-- TAB BAR -->
                 <HBox styleClass="tab-bar" spacing="2" alignment="BOTTOM_LEFT">
                     <Button fx:id="tabRooms"
                             text="Rooms"
@@ -127,16 +112,12 @@
                             onAction="#onNavStaff"/>
                 </HBox>
 
-                <!-- PANEL CONTAINER -->
                 <StackPane VBox.vgrow="ALWAYS">
 
-                    <!-- ══ ROOMS PANEL ══ -->
                     <HBox fx:id="roomsPanel" visible="true">
 
-                        <!-- ROOMS CONTENT -->
                         <VBox styleClass="content-area" spacing="16" HBox.hgrow="ALWAYS">
 
-                            <!-- STAT CARDS -->
                             <HBox spacing="12">
                                 <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" spacing="4">
                                     <Label text="TOTAL ROOMS" styleClass="stat-label"/>
@@ -156,7 +137,6 @@
 
                             </HBox>
 
-                            <!-- TOOLBAR -->
                             <HBox spacing="10" alignment="CENTER_LEFT">
                                 <TextField fx:id="roomSearchField"
                                            styleClass="search-field"
@@ -171,7 +151,6 @@
                                         onAction="#onShowAddRoom"/>
                             </HBox>
 
-                            <!-- ROOMS TABLE -->
                             <TableView fx:id="roomTable"
                                        styleClass="main-table"
                                        VBox.vgrow="ALWAYS"
@@ -193,7 +172,6 @@
 
                         </VBox>
 
-                        <!-- ROOM FORM PANEL -->
                         <VBox fx:id="roomFormPanel"
                               styleClass="form-panel"
                               spacing="14"
@@ -247,7 +225,6 @@
                                        styleClass="muted-text"/>
                             </VBox>
 
-                            <!-- SPACER -->
                             <Region VBox.vgrow="ALWAYS"/>
 
                             <Region styleClass="form-divider" maxWidth="Infinity"/>
@@ -269,7 +246,7 @@
                         </VBox>
                     </HBox>
 
-                    <!-- ══ RESERVATIONS PANEL ══ -->
+
                     <VBox fx:id="reservationsPanel"
                           styleClass="content-area"
                           spacing="16"
@@ -280,7 +257,9 @@
                             <TextField fx:id="resSearchField"
                                        styleClass="search-field"
                                        promptText="Search guest, room..."
-                                       prefWidth="240"/>
+                                       prefWidth="240"
+                                       onKeyPressed="#onResSearch"
+                            />
                             <DatePicker fx:id="resFromDate"
                                         styleClass="form-input"
                                         prefWidth="140"/>
@@ -296,7 +275,6 @@
                                     onAction="#onNewReservation"/>
                         </HBox>
 
-                        <!-- RESERVATIONS TABLE -->
                         <TableView fx:id="reservationTable"
                                    styleClass="main-table"
                                    VBox.vgrow="ALWAYS">
@@ -321,17 +299,16 @@
 
                     </VBox>
 
-                    <!-- ══ GUESTS PANEL ══ -->
                     <VBox fx:id="guestsPanel"
                           styleClass="content-area"
                           spacing="16"
                           visible="false">
 
-                        <!-- TOOLBAR -->
                         <HBox spacing="10" alignment="CENTER_LEFT">
                             <TextField fx:id="guestSearchField"
                                        styleClass="search-field"
                                        promptText="Search by name, email..."
+                                       onKeyPressed="#onGuestSearch"
                                        prefWidth="280"/>
                             <Region HBox.hgrow="ALWAYS"/>
                             <Button text="+ Add Guest"
@@ -339,7 +316,6 @@
                                     onAction="#onAddGuest"/>
                         </HBox>
 
-                        <!-- GUESTS TABLE -->
                         <TableView fx:id="guestTable"
                                    styleClass="main-table"
                                    VBox.vgrow="ALWAYS">
