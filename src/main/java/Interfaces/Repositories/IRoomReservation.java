@@ -1,5 +1,6 @@
 package Interfaces.Repositories;
 
+import enums.RoomAvailability;
 import model.Room;
 
 import java.io.File;
@@ -13,4 +14,5 @@ public interface IRoomReservation {
     public CompletableFuture<List<Room>> findAll();
     public void delete(int id) throws ExecutionException, InterruptedException;
     public CompletableFuture<Optional<Room>> findById(int id);
+    public CompletableFuture<Long> findByAvailability(RoomAvailability availability);
 }

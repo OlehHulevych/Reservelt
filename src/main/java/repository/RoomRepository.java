@@ -1,6 +1,9 @@
 package repository;
 
 import Interfaces.Repositories.IRoomReservation;
+import enums.RoomAvailability;
+import model.Reservation;
+import model.ReservationStatus;
 import model.Room;
 import model.RoomPhoto;
 import org.hibernate.Session;
@@ -11,6 +14,7 @@ import util.HibernateUtil;
 import util.PhotoService;
 import java.io.File;
 import java.sql.*;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -107,6 +111,38 @@ public class RoomRepository implements IRoomReservation {
             }
 
         }
-        );};
+        );}
+
+    @Override
+    public CompletableFuture<Long> findByAvailability(RoomAvailability availability) {
+        return CompletableFuture.supplyAsync(()->{
+
+            try(Session session = HibernateUtil.getSessionFactory().openSession()){
+                if(availability == RoomAvailability.FREE){
+                    return session.createQuery("SELECT COUNT(r) FROM Room r" +
+                                    "                WHERE r.id NOT IN (" +
+                                    "                    SELECT res.room.id FROM Reservation res" +
+                                    "                    WHERE res.status != :cancelled" +
+                                    "                    AND res.checkIn <= :now" +
+                                    "                    AND res.checkOut > :now" +
+                                    "                )", Long.class).setParameter("cancelled", ReservationStatus.CANCELLED)
+                            .setParameter("now", LocalDate.now()).uniqueResult();
+                }
+                else{
+                    return session.createQuery("SELECT COUNT(r) FROM Room r WHERE r.id " +
+                            " IN  (SELECT res.room.id FROM Reservation res WHERE res.status != :cancelled " +
+                            "AND res.checkIn <=:now " +
+                            "AND res.checkOut>:now) ", Long.class).setParameter("cancelled", ReservationStatus.CANCELLED)
+                            .setParameter("now",LocalDate.now()).uniqueResult();
+
+                }
+            }
+            catch (Exception e){
+                logger.error("Failed to find free rooms");
+            }
+        return 0L;
+        },executor);
+    }
+
 
 }

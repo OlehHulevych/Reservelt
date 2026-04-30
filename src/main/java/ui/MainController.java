@@ -1,6 +1,7 @@
 package ui;
 
 import DTOs.ReservationDTO;
+import enums.RoomAvailability;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -792,6 +793,12 @@ public class MainController {
         if (roomService == null) return;
         Platform.runLater(() -> {
             int total = roomService.getRooms().size();
+            roomService.findByAvailability(RoomAvailability.OCCUPIED).thenAccept(count -> Platform.runLater(() -> {
+                statOccupied.setText(String.valueOf(count));
+            }));
+            roomService.findByAvailability(RoomAvailability.FREE).thenAccept(count->Platform.runLater(()->{
+                statAvailable.setText(String.valueOf(count));
+            }));
             statTotal.setText(String.valueOf(total));
             logger.debug("Stats updated: {} rooms", total);
         });

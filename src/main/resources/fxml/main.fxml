@@ -153,11 +153,7 @@
                                     <Label fx:id="statOccupied" text="8" styleClass="stat-value, stat-value-red"/>
                                     <Label text="checked in" styleClass="stat-sub"/>
                                 </VBox>
-                                <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" spacing="4">
-                                    <Label text="PENDING" styleClass="stat-label"/>
-                                    <Label fx:id="statPending" text="2" styleClass="stat-value, stat-value-amber"/>
-                                    <Label text="awaiting check-in" styleClass="stat-sub"/>
-                                </VBox>
+
                             </HBox>
 
                             <!-- TOOLBAR -->

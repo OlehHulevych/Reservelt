@@ -15,6 +15,7 @@ util\TableFactory$3.class
 ui\ReservationController$4.class
 util\TableFactory$2.class
 service\GuestService.class
+enums\RoomAvailability.class
 util\TableFactory.class
 ui\ReservationController$7.class
 ui\MainController$2.class

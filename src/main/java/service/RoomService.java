@@ -1,5 +1,6 @@
 package service;
 
+import enums.RoomAvailability;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -10,11 +11,13 @@ import repository.RoomRepository;
 
 import java.io.File;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 
 public class RoomService {
     private static final Logger logger =  LoggerFactory.getLogger(RoomService.class);
     private final ObservableList<Room> rooms = FXCollections.observableArrayList();
+
     public final RoomRepository roomRepository;
 
     public RoomService(RoomRepository roomRepository) {
@@ -84,6 +87,10 @@ public class RoomService {
             logger.warn("Failed to find room {}",id,e);
             return null;
         });
+    }
+
+    public CompletableFuture<Long> findByAvailability(RoomAvailability availability){
+        return roomRepository.findByAvailability(availability);
     }
 
     public boolean exists(String number){

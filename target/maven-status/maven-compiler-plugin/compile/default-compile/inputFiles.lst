@@ -20,6 +20,7 @@ E:\CVUT\hulevole\src\main\java\app\App.java
 E:\CVUT\hulevole\src\main\java\Interfaces\Repositories\IGuestRepository.java
 E:\CVUT\hulevole\src\main\java\Interfaces\Repositories\IReservationRepository.java
 E:\CVUT\hulevole\src\main\java\DTOs\ReservationDTO.java
+E:\CVUT\hulevole\src\main\java\enums\RoomAvailability.java
 E:\CVUT\hulevole\src\main\java\repository\RoomRepository.java
 E:\CVUT\hulevole\src\main\java\model\Reservation.java
 E:\CVUT\hulevole\src\main\java\model\ReservationStatus.java
