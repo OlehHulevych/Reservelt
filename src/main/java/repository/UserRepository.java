@@ -1,8 +1,7 @@
 package repository;
 import DTOs.StaffDTO;
-import Interfaces.IUserRepository;
+import Interfaces.Repositories.IUserRepository;
 import enums.Role;
-import model.Room;
 import model.User;
 import org.hibernate.Session;
 import org.hibernate.Transaction;

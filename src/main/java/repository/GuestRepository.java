@@ -1,7 +1,6 @@
 package repository;
 
-import Exceptions.GuestNotFoundException;
-import Interfaces.IGuestRepository;
+import Interfaces.Repositories.IGuestRepository;
 import Requests.GuestRequest;
 import model.Guest;
 

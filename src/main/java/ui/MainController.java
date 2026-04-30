@@ -303,7 +303,46 @@ public class MainController {
         reservationTable.setColumnResizePolicy(
                 TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS
         );
+        colResActions.setCellValueFactory(data ->
+                new SimpleObjectProperty<>(null)
+        );
+
+        colResActions.setCellFactory(col -> new TableCell<>() {
+            private final Button statusBtn = new Button("⟳");
+            private final Button cancelBtn = new Button("✕");
+            private final HBox   box       = new HBox(6, statusBtn, cancelBtn);
+
+            {
+                statusBtn.getStyleClass().add("btn-icon");
+                cancelBtn.getStyleClass().addAll("btn-icon", "btn-icon-delete");
+                box.setAlignment(Pos.CENTER_LEFT);
+
+                statusBtn.setOnAction(e -> {
+                    int index = getIndex();
+                    if (index < 0 || index >= getTableView().getItems().size()) return;
+                    ReservationDTO dto = getTableView().getItems().get(index);
+                    onChangeStatus(dto);
+                });
+
+                cancelBtn.setOnAction(e -> {
+                    int index = getIndex();
+                    if (index < 0 || index >= getTableView().getItems().size()) return;
+                    ReservationDTO dto = getTableView().getItems().get(index);
+                    onDeleteReservation(dto);
+                });
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setStyle("-fx-background-color: transparent;");
+                setGraphic(empty ? null : box);
+            }
+        });
     }
+
+
+
 
     private void setupGuestTable() {
         colGuestName.setCellValueFactory(data ->
@@ -358,6 +397,73 @@ public class MainController {
         catch (Exception e){
             logger.error("Something went wrong {}", e.getMessage());
         }
+    }
+
+    @FXML
+    private void onChangeStatus(ReservationDTO dto) {
+        ChoiceDialog<ReservationStatus> dialog = new ChoiceDialog<>(
+                dto.status(),
+                ReservationStatus.PENDING,
+                ReservationStatus.CONFIRMED,
+                ReservationStatus.CANCELLED,
+                ReservationStatus.COMPLETED
+        );
+        dialog.setTitle("Change Status");
+        dialog.setHeaderText("Reservation #" + dto.id() + " — " + dto.guestName());
+        dialog.setContentText("Select new status:");
+
+        dialog.getDialogPane().getStylesheets().add(
+                getClass().getResource("/css/style.css").toExternalForm()
+        );
+
+        dialog.getDialogPane().setStyle(
+                "-fx-background-color: #181818;" +
+                        "-fx-border-color: #2a2a2a;" +
+                        "-fx-border-width: 1px;"
+        );
+
+        dialog.getDialogPane().lookup(".header-panel").setStyle(
+                "-fx-background-color: #181818;"
+        );
+        dialog.getDialogPane().lookup(".header-panel .label").setStyle(
+                "-fx-text-fill: #f0ece4; -fx-font-size: 13px;"
+        );
+
+        dialog.getDialogPane().lookup(".content.label").setStyle(
+                "-fx-text-fill: #7a7570; -fx-font-size: 12px;"
+        );
+
+        dialog.getDialogPane().lookupAll(".button").forEach(node ->
+                node.setStyle(
+                        "-fx-background-color: #c9a84c;" +
+                                "-fx-text-fill: #0f0f0f;" +
+                                "-fx-font-weight: 500;" +
+                                "-fx-background-radius: 6px;" +
+                                "-fx-padding: 7 14 7 14;" +
+                                "-fx-cursor: hand;"
+                )
+        );
+
+        Button cancelButton = (Button) dialog.getDialogPane()
+                .lookupButton(ButtonType.CANCEL);
+        if (cancelButton != null) {
+            cancelButton.setStyle(
+                    "-fx-background-color: transparent;" +
+                            "-fx-border-color: #2a2a2a;" +
+                            "-fx-border-width: 1px;" +
+                            "-fx-border-radius: 6px;" +
+                            "-fx-text-fill: #7a7570;" +
+                            "-fx-padding: 7 14 7 14;" +
+                            "-fx-cursor: hand;"
+            );
+        }
+
+        dialog.showAndWait().ifPresent(newStatus -> {
+            if (newStatus != dto.status()) {
+                reservationService.changeStatus(dto.id(), newStatus);
+                logger.info("Reservation {} status changed to {}", dto.id(), newStatus);
+            }
+        });
     }
 
 
@@ -631,6 +737,7 @@ public class MainController {
             ReservationController controller = loader.getController();
             controller.setReservationService(reservationService);
             controller.setRoomService(roomService);
+            controller.setGuestList(guestService.getGuests());
             controller.setStage(dialog);
 
             dialog.showAndWait();

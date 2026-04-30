@@ -2,7 +2,7 @@ package service;
 
 
 import DTOs.ReservationDTO;
-import Interfaces.IReservationRepository;
+import Interfaces.Repositories.IReservationRepository;
 import Requests.ReservationRequest;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -14,6 +14,7 @@ import org.slf4j.Logger;
 
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
@@ -44,6 +45,11 @@ public class ReservationService {
         }
 
         reservationRepository.findByDateRange(checkIn, checkOut).thenAccept(list -> Platform.runLater(()->{
+            if(list==null){
+                logger.warn("findByDateRange returned null");
+                reservations.setAll(List.of());
+                return;
+            }
             reservations.setAll(list);
             logger.info("Loaded {} reservations between {} and {}",
                     list.size(), checkIn, checkOut);
@@ -98,6 +104,35 @@ public class ReservationService {
            logger.error("Failed to cancel reservation {}", id);
            return  null;
        });
+    }
+
+    public void changeStatus(int id, ReservationStatus reservationStatus){
+        if(id<0 || reservationStatus == null){
+            logger.warn("Id is required");
+            return;
+        }
+        reservationRepository.updateStatus(id, reservationStatus).thenRun(()->Platform.runLater(()->{
+           for(int i =0;i<reservations.size();i++){
+               ReservationDTO r = reservations.get(i);
+               if(r.id() == id){
+                   reservations.set(i,new ReservationDTO(
+                           r.id(),
+                           r.roomId(),
+                           r.guestName(),
+                           r.photoPath(),
+                           r.number(),
+                           r.checkIn(),
+                           r.checkOut(),
+                           reservationStatus    ));
+                   logger.info("Reservation {} updated to {}", id, reservationStatus);
+                   break;
+               }
+           }
+
+        })).exceptionally(e -> {
+            logger.error("Failed to update status for reservation {}", id, e);
+            return null;
+        });
     }
 
     public void remove(ReservationDTO reservationDTO){

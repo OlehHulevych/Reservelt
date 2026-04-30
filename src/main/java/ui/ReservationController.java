@@ -21,12 +21,10 @@ public class ReservationController {
 
     private static final Logger logger = LoggerFactory.getLogger(ReservationController.class);
 
-    // ── services ──────────────────────────────────────────────
     private ReservationService reservationService;
     private RoomService        roomService;
     private Stage              stage;
 
-    // ── fxml fields ───────────────────────────────────────────
     @FXML private ComboBox<Guest>             guestCombo;
     @FXML private ComboBox<Room>              roomCombo;
     @FXML private DatePicker                  checkInPicker;
@@ -34,9 +32,7 @@ public class ReservationController {
     @FXML private ComboBox<ReservationStatus> statusCombo;
     @FXML private Label                       errorLabel;
 
-    // ══════════════════════════════════════════════════════════
-    // INITIALIZE
-    // ══════════════════════════════════════════════════════════
+
 
     @FXML
     public void initialize() {
@@ -45,9 +41,7 @@ public class ReservationController {
         hideError();
     }
 
-    // ══════════════════════════════════════════════════════════
-    // SERVICE INJECTION
-    // ══════════════════════════════════════════════════════════
+
 
     public void setReservationService(ReservationService reservationService) {
         this.reservationService = reservationService;
@@ -55,7 +49,6 @@ public class ReservationController {
 
     public void setRoomService(RoomService roomService) {
         this.roomService = roomService;
-        // populate room combo from service ObservableList
         roomCombo.setItems(roomService.getRooms());
         roomCombo.setCellFactory(lv -> new ListCell<>() {
             @Override

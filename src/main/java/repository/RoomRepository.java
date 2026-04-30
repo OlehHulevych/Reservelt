@@ -1,6 +1,6 @@
 package repository;
 
-import Interfaces.IRoomReservation;
+import Interfaces.Repositories.IRoomReservation;
 import model.Room;
 import model.RoomPhoto;
 import org.hibernate.Session;

@@ -1,4 +1,4 @@
-package Interfaces;
+package Interfaces.Repositories;
 
 import DTOs.StaffDTO;
 import model.User;

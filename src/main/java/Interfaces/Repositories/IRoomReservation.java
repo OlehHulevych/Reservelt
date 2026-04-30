@@ -1,4 +1,4 @@
-package Interfaces;
+package Interfaces.Repositories;
 
 import model.Room;
 

@@ -1,4 +1,4 @@
-package Interfaces;
+package Interfaces.Repositories;
 
 import DTOs.ReservationDTO;
 import Requests.ReservationRequest;

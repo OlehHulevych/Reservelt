@@ -1,9 +1,8 @@
 package repository;
 
 import DTOs.ReservationDTO;
-import Exceptions.DatabaseException;
 import Exceptions.ReservationConflictException;
-import Interfaces.IReservationRepository;
+import Interfaces.Repositories.IReservationRepository;
 import Requests.ReservationRequest;
 import model.Guest;
 import model.Reservation;
@@ -15,10 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import util.HibernateUtil;
 
-import javax.swing.text.html.Option;
-import java.sql.*;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -41,8 +37,6 @@ public class ReservationRepository implements IReservationRepository {
                     logger.warn("Invalid dates - check-in must be before check-out");
                     throw new ReservationConflictException(r.roomId(), r.checkIn(), r.checkOut());
                 }
-
-
                 try (Session session = HibernateUtil.getSessionFactory().openSession()) {
                     Transaction ts = session.beginTransaction();
                     Guest guest = session.get(Guest.class, r.guestId());
@@ -57,7 +51,6 @@ public class ReservationRepository implements IReservationRepository {
                         logger.warn("The room is not found");
                         return Optional.empty();
                     }
-
                     Reservation reservation = new Reservation();
                     reservation.setGuest(guest);
                     reservation.setRoom(room);
@@ -67,9 +60,6 @@ public class ReservationRepository implements IReservationRepository {
                     session.persist(reservation);
                     ts.commit();
                     return Optional.of(reservation);
-
-
-
                 } catch (Exception e) {
                     logger.error("Failed to save reservation ", e);
                     return Optional.empty();
@@ -87,7 +77,6 @@ public class ReservationRepository implements IReservationRepository {
     public CompletableFuture<List<ReservationDTO>> findAll() {
         return CompletableFuture.supplyAsync(()->{
            try(Session session = HibernateUtil.getSessionFactory().openSession()) {
-
                org.hibernate.query.Query<Reservation> query = session.createQuery(
                        "SELECT r FROM Reservation r " +
                                "JOIN FETCH r.guest " +
@@ -122,8 +111,8 @@ public class ReservationRepository implements IReservationRepository {
                 +"JOIN FETCH r.guest "
                 +"JOIN FETCH r.room "
                 + "LEFT JOIN FETCH r.room.photos "
-                +"WHERE r.checkIn>=:from "
-                +"AND r.checkOut<=:to "
+                +"WHERE r.checkIn<=:to "
+                +"AND r.checkOut>=:from "
                 +"ORDER BY r.checkIn", Reservation.class).setParameter("from", from).setParameter("to", to);
 
                 List<ReservationDTO> reservations = query.stream()
@@ -136,14 +125,11 @@ public class ReservationRepository implements IReservationRepository {
                 }
                 logger.info("The reservations are fetched");
                 return reservations;
-
-
             } catch (Exception e) {
                 logger.error("Something went wrong "+e.getMessage());
                 throw new RuntimeException(e);
             }
         },executor);
-
     }
 
     @Override
@@ -187,8 +173,6 @@ public class ReservationRepository implements IReservationRepository {
                 session.remove(reservation);
                 tx.commit();
                 logger.info("The reservation was deleted");
-
-
             }
             catch (Exception e){
                 logger.warn("Something went wrong {}", e.getMessage());
