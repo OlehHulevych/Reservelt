@@ -393,6 +393,7 @@ public class MainController {
             dialog.setResizable(false);
             GuestController guestController = loader.getController();
             guestController.setGuestService(guestService);
+
             guestController.setStage(dialog);
             dialog.showAndWait();
 
@@ -808,6 +809,7 @@ public class MainController {
         if (confirmed) {
             logger.info("Deleting guest {}", guest.id());
             guestService.remove(guest);
+            reservationService.loadAll();
         }
     }
 

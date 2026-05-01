@@ -19,6 +19,7 @@ public class Room{
     private int capacity;
     @Column(nullable = false)
     private double price;
+
     @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<RoomPhoto> photos = new ArrayList<>();
 
@@ -40,6 +41,8 @@ public class Room{
     public int capacity()        { return capacity; }
     public double pricePerNight(){ return price; }
     public List<RoomPhoto> photoList() { return photos; }
+
+
 
     public void setNumber(String number)   { this.number = number; }
     public void setType(String type)       { this.type = type; }

@@ -19,10 +19,16 @@ public class RoomService {
     private final ObservableList<Room> rooms = FXCollections.observableArrayList();
 
     public final RoomRepository roomRepository;
+    public ReservationService _reservationService;
 
     public RoomService(RoomRepository roomRepository) {
         this.roomRepository = roomRepository;
     }
+
+    public void setReservationService(ReservationService reservationService){
+        _reservationService = reservationService;
+    }
+
 
     public void loadAll(){
         roomRepository.findAll().thenAccept(list->Platform.runLater(()->{
@@ -62,6 +68,8 @@ public class RoomService {
         try{ roomRepository.delete(room.id());
             Platform.runLater(()->{
                 rooms.remove(room);
+                _reservationService.loadAll();
+                loadAll();
                 logger.info("The room {} was deleted",room.number());
 
             });

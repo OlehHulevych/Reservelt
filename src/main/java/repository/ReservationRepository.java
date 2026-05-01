@@ -51,12 +51,31 @@ public class ReservationRepository implements IReservationRepository {
                         logger.warn("The room is not found");
                         return Optional.empty();
                     }
+                    List<Reservation> collisions = session.createQuery(
+                                    "SELECT r FROM Reservation r " +
+                                            "WHERE r.room.id = :roomId " +
+                                            "AND r.status != :cancelled " +
+                                            "AND r.checkIn < :checkOut " +
+                                            "AND r.checkOut > :checkIn",
+                                    Reservation.class)
+                            .setParameter("roomId", r.roomId())
+                            .setParameter("cancelled", ReservationStatus.CANCELLED)
+                            .setParameter("checkIn", r.checkIn())
+                            .setParameter("checkOut", r.checkOut())
+                            .getResultList();
+                    if(!collisions.isEmpty()){
+                        ts.rollback();
+                        logger.warn("Currently the room is occupied");
+                        return Optional.empty();
+                    }
                     Reservation reservation = new Reservation();
                     reservation.setGuest(guest);
                     reservation.setRoom(room);
                     reservation.setCheckIn(r.checkIn());
                     reservation.setCheckOut(r.checkOut());
                     reservation.setStatus(ReservationStatus.PENDING);
+
+
                     session.persist(reservation);
                     ts.commit();
                     return Optional.of(reservation);
@@ -66,7 +85,7 @@ public class ReservationRepository implements IReservationRepository {
                 }
             }
            catch (ReservationConflictException | IllegalArgumentException e){
-               logger.warn("Validation Failed "+e.getMessage());
+               logger.error("Validation Failed {}", e.getMessage());
            }
             return Optional.empty();
         },executor);
@@ -77,14 +96,14 @@ public class ReservationRepository implements IReservationRepository {
     public CompletableFuture<List<ReservationDTO>> findAll() {
         return CompletableFuture.supplyAsync(()->{
            try(Session session = HibernateUtil.getSessionFactory().openSession()) {
-               org.hibernate.query.Query<Reservation> query = session.createQuery(
+               List<Reservation> results = session.createQuery(
                        "SELECT r FROM Reservation r " +
                                "JOIN FETCH r.guest " +
                                "JOIN FETCH r.room " +
                                "LEFT JOIN FETCH r.room.photos",
                        Reservation.class
-               );
-               List<ReservationDTO> reservations = query.stream()
+               ).getResultList();
+               List<ReservationDTO> reservations = results.stream()
                        .map(r-> new ReservationDTO(r.id(),r.roomId(),r.guest().name(), r.room().photoList().getFirst().path(),
                                r.room().number(), r.checkIn(), r.checkOut(),r.status())).toList();
                if(reservations.isEmpty()){
@@ -107,15 +126,15 @@ public class ReservationRepository implements IReservationRepository {
                 return null;
             }
             try(Session session = HibernateUtil.getSessionFactory().openSession()){
-                org.hibernate.query.Query<Reservation> query = session.createQuery("SELECT r FROM Reservation r "
+                List<Reservation> results = session.createQuery("SELECT r FROM Reservation r "
                 +"JOIN FETCH r.guest "
                 +"JOIN FETCH r.room "
                 + "LEFT JOIN FETCH r.room.photos "
                 +"WHERE r.checkIn<=:to "
                 +"AND r.checkOut>=:from "
-                +"ORDER BY r.checkIn", Reservation.class).setParameter("from", from).setParameter("to", to);
+                +"ORDER BY r.checkIn", Reservation.class).setParameter("from", from).setParameter("to", to).getResultList();
 
-                List<ReservationDTO> reservations = query.stream()
+                List<ReservationDTO> reservations = results.stream()
                         .map(r-> new ReservationDTO(r.id(),r.roomId(),r.guest().name(), r.room().photoList().getFirst().path(),
                                 r.room().number(), r.checkIn(), r.checkOut(), r.status())).toList();
 
@@ -123,10 +142,10 @@ public class ReservationRepository implements IReservationRepository {
                     logger.warn("There is no reservation in this date range ");
                     return null;
                 }
-                logger.info("The reservations are fetched");
+                logger.info("The reservations by date are fetched");
                 return reservations;
             } catch (Exception e) {
-                logger.error("Something went wrong "+e.getMessage());
+                logger.error("Something went wrong {}", e.getMessage());
                 throw new RuntimeException(e);
             }
         },executor);
@@ -159,7 +178,7 @@ public class ReservationRepository implements IReservationRepository {
     public CompletableFuture<Void> delete(int id) {
         return CompletableFuture.runAsync(()->{
             if(id<1){
-                logger.error("There is no id for updating status");
+                logger.error("There is no id for deleting reservation");
                 return;
             }
             try(Session session = HibernateUtil.getSessionFactory().openSession()){
@@ -175,7 +194,7 @@ public class ReservationRepository implements IReservationRepository {
                 logger.info("The reservation was deleted");
             }
             catch (Exception e){
-                logger.warn("Something went wrong {}", e.getMessage());
+                logger.warn("Something went during deleting wrong {}", e.getMessage());
             }
         },executor);
     }

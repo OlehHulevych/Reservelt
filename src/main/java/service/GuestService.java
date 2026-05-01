@@ -13,10 +13,15 @@ public class GuestService {
 
     public static Logger logger = LoggerFactory.getLogger(GuestService.class);
     public GuestRepository _guestRepository;
+    public ReservationService _reservationService;
     public ObservableList<Guest> guests = FXCollections.observableArrayList();
 
     public GuestService(GuestRepository guestRepository){
         _guestRepository = guestRepository;
+    }
+
+    public void setReservationService(ReservationService reservationService){
+        _reservationService = reservationService;
     }
 
 
@@ -58,6 +63,8 @@ public class GuestService {
         _guestRepository.delete(guest.id()).thenAccept(success->Platform.runLater(()->{
             if(success){
                 guests.remove(guest);
+                _reservationService.loadAll();
+                loadAll();
                 logger.info("The guest with name {} was deleted", guest.name());
             }
             else{

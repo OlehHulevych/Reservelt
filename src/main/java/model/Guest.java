@@ -2,6 +2,8 @@ package model;
 
 import jakarta.persistence.*;
 
+
+
 @Entity
 @Table(name = "guests")
 public class Guest{
@@ -14,6 +16,7 @@ public class Guest{
     private String email;
     @Column(nullable = false)
     private String phone;
+
 
     public Guest(){}
 
@@ -32,5 +35,6 @@ public class Guest{
     public void setName(String name){this.name = name;}
     public void setEmail(String email) {this.email = email;}
     public void setPhone(String phone) {this.phone = phone;}
+
 
 }

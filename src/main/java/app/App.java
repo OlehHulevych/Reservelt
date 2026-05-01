@@ -34,6 +34,8 @@ public class App extends Application {
         ReservationService   reservationService   = new ReservationService(resRepo);
         AuthorizationService authorizationService = new AuthorizationService(userRepo);
         GuestService        guestService          = new GuestService(guestRepo);
+        guestService.setReservationService(reservationService);
+        roomService.setReservationService(reservationService);
         ClockService         clockService         = new ClockService();
         createDefaultAdminIfNeeded(userRepo);
         FXMLLoader loginLoader = new FXMLLoader(
