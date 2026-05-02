@@ -27,6 +27,7 @@ ui\ReservationController$3.class
 ui\MainController$1.class
 ui\LoginController.class
 util\TableFactory$1.class
+ui\RoomController.class
 util\PhotoService.class
 ui\ReservationController$6.class
 ui\StaffController$1.class

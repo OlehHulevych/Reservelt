@@ -11,6 +11,7 @@
             stylesheets="@../css/style.css"
             prefWidth="1200" prefHeight="750">
 
+
     <top>
         <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="16">
 
@@ -114,138 +115,9 @@
 
                 <StackPane VBox.vgrow="ALWAYS">
 
-                    <HBox fx:id="roomsPanel" visible="true">
-
-                        <VBox styleClass="content-area" spacing="16" HBox.hgrow="ALWAYS">
-
-                            <HBox spacing="12">
-                                <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" spacing="4">
-                                    <Label text="TOTAL ROOMS" styleClass="stat-label"/>
-                                    <Label fx:id="statTotal" text="24" styleClass="stat-value, stat-value-gold"/>
-                                    <Label text="across 4 categories" styleClass="stat-sub"/>
-                                </VBox>
-                                <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" spacing="4">
-                                    <Label text="AVAILABLE" styleClass="stat-label"/>
-                                    <Label fx:id="statAvailable" text="14" styleClass="stat-value, stat-value-green"/>
-                                    <Label text="ready for booking" styleClass="stat-sub"/>
-                                </VBox>
-                                <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" spacing="4">
-                                    <Label text="OCCUPIED" styleClass="stat-label"/>
-                                    <Label fx:id="statOccupied" text="8" styleClass="stat-value, stat-value-red"/>
-                                    <Label text="checked in" styleClass="stat-sub"/>
-                                </VBox>
-
-                            </HBox>
-
-                            <HBox spacing="10" alignment="CENTER_LEFT">
-                                <TextField fx:id="roomSearchField"
-                                           styleClass="search-field"
-                                           promptText="Search room number, type..."
-                                           prefWidth="280"
-                                           onKeyReleased="#onRoomSearch"/>
-                                <Region HBox.hgrow="ALWAYS"/>
-                                <Button text="Filter"
-                                        styleClass="btn-ghost"/>
-                                <Button text="+ Add Room"
-                                        styleClass="btn-primary"
-                                        onAction="#onShowAddRoom"/>
-                            </HBox>
-
-                            <TableView fx:id="roomTable"
-                                       styleClass="main-table"
-                                       VBox.vgrow="ALWAYS"
-                                       onMouseClicked="#onRoomSelected">
-
-                                <columns>
-                                    <TableColumn fx:id="colRoomNumber" text="ROOM" prefWidth="80"/>
-                                    <TableColumn fx:id="colRoomType"   text="TYPE" prefWidth="100"/>
-                                    <TableColumn fx:id="colRoomCap"    text="CAPACITY" prefWidth="90"/>
-                                    <TableColumn fx:id="colRoomPrice"  text="PRICE / NIGHT" prefWidth="120"/>
-                                    <TableColumn fx:id="colRoomPhotos" text="PHOTOS" prefWidth="70"/>
-                                    <TableColumn fx:id="colRoomActions" text="" prefWidth="80"/>
-                                </columns>
-
-                                <placeholder>
-                                    <Label text="No rooms found" styleClass="muted-text"/>
-                                </placeholder>
-                            </TableView>
-
-                        </VBox>
-
-                        <VBox fx:id="roomFormPanel"
-                              styleClass="form-panel"
-                              spacing="14"
-                              visible="false"
-                              managed="false">
-
-                            <Label fx:id="formTitle" text="Add Room" styleClass="form-title"/>
-                            <Region styleClass="form-divider" maxWidth="Infinity"/>
-
-                            <VBox spacing="5">
-                                <Label text="ROOM NUMBER" styleClass="form-label"/>
-                                <TextField fx:id="roomNumberField"
-                                           styleClass="form-input"
-                                           promptText="e.g. 105"
-                                           maxWidth="Infinity"/>
-                            </VBox>
-
-                            <VBox spacing="5">
-                                <Label text="TYPE" styleClass="form-label"/>
-                                <ComboBox fx:id="roomTypeCombo"
-                                          styleClass="form-combo"
-                                          maxWidth="Infinity"
-                                          promptText="Select type"/>
-                            </VBox>
-
-                            <VBox spacing="5">
-                                <Label text="CAPACITY" styleClass="form-label"/>
-                                <TextField fx:id="roomCapacityField"
-                                           styleClass="form-input"
-                                           promptText="2"
-                                           maxWidth="Infinity"/>
-                            </VBox>
-
-                            <VBox spacing="5">
-                                <Label text="PRICE PER NIGHT (CZK)" styleClass="form-label"/>
-                                <TextField fx:id="roomPriceField"
-                                           styleClass="form-input"
-                                           promptText="150"
-                                           maxWidth="Infinity"/>
-                            </VBox>
-
-                            <VBox spacing="5">
-                                <Label text="PHOTOS" styleClass="form-label"/>
-                                <Button fx:id="selectPhotosBtn"
-                                        text="Click to select photos"
-                                        styleClass="photo-drop-zone"
-                                        onAction="#onSelectPhotos"
-                                        maxWidth="Infinity"/>
-                                <Label fx:id="photosSelectedLabel"
-                                       text="No photos selected"
-                                       styleClass="muted-text"/>
-                            </VBox>
-
-                            <Region VBox.vgrow="ALWAYS"/>
-
-                            <Region styleClass="form-divider" maxWidth="Infinity"/>
-
-                            <HBox spacing="8">
-                                <Button text="Cancel"
-                                        styleClass="btn-ghost"
-                                        onAction="#onCancelForm"
-                                        HBox.hgrow="ALWAYS"
-                                        maxWidth="Infinity"/>
-                                <Button fx:id="saveRoomBtn"
-                                        text="Save"
-                                        styleClass="btn-primary"
-                                        onAction="#onSaveRoom"
-                                        HBox.hgrow="ALWAYS"
-                                        maxWidth="Infinity"/>
-                            </HBox>
-
-                        </VBox>
-
-                    </HBox>
+                    <fx:include fx:id="room"
+                                source="room.fxml"
+                                visible="true"/>
 
 
                     <VBox fx:id="reservationsPanel"

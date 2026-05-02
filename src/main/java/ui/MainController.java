@@ -50,52 +50,35 @@ public class MainController {
     private ClockService       clockService;
     private GuestService guestService;
     private StaffController staffController;
-    private Runnable onRegisterSuccess;
-    private Runnable onLoginSuccess;
+    @FXML private RoomController roomController;
+    
 
     @FXML private Label clockLabel;
     @FXML private Label userNameLabel;
     @FXML private Label userInitialsLabel;
 
-    @FXML private Button navRooms;
+
     @FXML private Button navReservations;
     @FXML private Button navGuests;
     @FXML private Button navStaff;
+    @FXML private Button navRooms;
     @FXML private Button tabRooms;
     @FXML private Button tabReservations;
     @FXML private Button tabGuests;
     @FXML private Button tabStaff;
 
 
-    @FXML private HBox roomsPanel;
+
     @FXML private VBox reservationsPanel;
     @FXML private VBox guestsPanel;
     @FXML private VBox staffPanel;
 
 
-    @FXML private Label statTotal;
-    @FXML private Label statAvailable;
-    @FXML private Label statOccupied;
-    @FXML private Label statPending;
+    @FXML private javafx.scene.Node room;
 
-    @FXML private TextField          roomSearchField;
-    @FXML private TableView<Room>    roomTable;
-    @FXML private TableColumn<Room, String>  colRoomNumber;
-    @FXML private TableColumn<Room, String>  colRoomType;
-    @FXML private TableColumn<Room, Integer> colRoomCap;
-    @FXML private TableColumn<Room, Double>  colRoomPrice;
-    @FXML private TableColumn<Room, Integer> colRoomPhotos;
-    @FXML private TableColumn<Room, Void>    colRoomActions;
 
-    @FXML private VBox             roomFormPanel;
-    @FXML private Label            formTitle;
-    @FXML private TextField        roomNumberField;
-    @FXML private ComboBox<String> roomTypeCombo;
-    @FXML private TextField        roomCapacityField;
-    @FXML private TextField        roomPriceField;
-    @FXML private Button           selectPhotosBtn;
-    @FXML private Label            photosSelectedLabel;
-    @FXML private Button           saveRoomBtn;
+
+
     @FXML private TextField               resSearchField;
     @FXML private DatePicker              resFromDate;
     @FXML private DatePicker              resToDate;
@@ -117,18 +100,14 @@ public class MainController {
 
     private CalendarGridPane calendarGrid;
     private Label            monthLabel;
-
-    private List<File> selectedPhotos = new ArrayList<>();
-    private Room       selectedRoom   = null;
-    private boolean    isEditMode     = false;
+    private Runnable onRegisterSuccess;
 
 
     @FXML
     public void initialize() {
-        setupRoomTable();
+
         setupReservationTable();
         setupGuestTable();
-        setupRoomTypeCombo();
         setupCalendar();
         showPanel("rooms");
 
@@ -138,14 +117,9 @@ public class MainController {
 
     public void setRoomService(RoomService roomService) {
         this.roomService = roomService;
-        roomTable.setItems(roomService.getRooms());
+        roomController.setRoomService(roomService);
 
-        roomService.getRooms().addListener(
-                (ListChangeListener<Room>) change -> updateStats()
-        );
-
-        roomService.loadAll();
-        updateStats();
+        
     }
 
     public void setOnRegisterSuccess(Runnable onRegisterSuccess){
@@ -205,42 +179,7 @@ public class MainController {
     }
 
 
-    private void setupRoomTable() {
 
-        colRoomNumber.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleStringProperty(
-                        data.getValue().number()
-                )
-        );
-        colRoomType.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleStringProperty(
-                        data.getValue().type()
-                )
-        );
-        colRoomCap.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleObjectProperty<>(
-                        data.getValue().capacity()
-                )
-        );
-        colRoomPrice.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleObjectProperty<>(
-                        data.getValue().pricePerNight()
-                )
-        );
-        colRoomPhotos.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleObjectProperty<>(
-                        data.getValue().photoList().size()
-                )
-        );
-        colRoomActions.setCellFactory(col->TableFactory.actionCell(
-                (room,index)->onEditRoom(room),
-                (room, index) ->onDeleteRoom(room)
-        ));
-
-        roomTable.setRowFactory(tv-> TableFactory.darkRow());
-
-        roomTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
-    }
 
     private void setupReservationTable() {
         colResId.setCellValueFactory(data ->
@@ -497,11 +436,6 @@ public class MainController {
 
 
 
-    private void setupRoomTypeCombo() {
-        roomTypeCombo.setItems(FXCollections.observableArrayList(
-                "Deluxe", "Standard", "Suite", "Economy"
-        ));
-    }
 
 
 
@@ -562,19 +496,18 @@ public class MainController {
     }
 
     private void showPanel(String panel) {
-
-        setPanel(roomsPanel, false);
+        setPanel(room, false);              // fx:id="room"
         setPanel(reservationsPanel, false);
         setPanel(guestsPanel, false);
         setPanel(staffPanel, false);
 
         List.of(tabRooms, tabReservations, tabGuests, tabStaff,
-                        navRooms, navReservations, navGuests,navStaff)
+                        navRooms, navReservations, navGuests, navStaff)
                 .forEach(b -> b.getStyleClass().remove("active"));
 
         switch (panel) {
             case "rooms" -> {
-                setPanel(roomsPanel, true);
+                setPanel(room, true);
                 tabRooms.getStyleClass().add("active");
                 navRooms.getStyleClass().add("active");
             }
@@ -603,28 +536,7 @@ public class MainController {
 
 
 
-    @FXML
-    private void onShowAddRoom() {
-        isEditMode   = false;
-        selectedRoom = null;
-        formTitle.setText("Add Room");
-        saveRoomBtn.setText("Save");
-        clearRoomForm();
-        showFormPanel(true);
-    }
-
-    private void onEditRoom(Room room) {
-        isEditMode   = true;
-        selectedRoom = room;
-        formTitle.setText("Edit Room  " + room.number());
-        saveRoomBtn.setText("Update");
-        roomNumberField.setText(room.number());
-        roomTypeCombo.setValue(room.type());
-        roomCapacityField.setText(String.valueOf(room.capacity()));
-        roomPriceField.setText(String.valueOf(room.pricePerNight()));
-        photosSelectedLabel.setText(room.photoList().size() + " existing photo(s)");
-        showFormPanel(true);
-    }
+    
 
     private void onDeleteRoom(Room room) {
         boolean confirmed = showConfirm(
@@ -636,81 +548,14 @@ public class MainController {
             roomService.remove(room);
         }
     }
+    
+    
 
-    @FXML
-    private void onSaveRoom() {
-        String number   = roomNumberField.getText().trim();
-        String type     = roomTypeCombo.getValue();
-        String capStr   = roomCapacityField.getText().trim();
-        String priceStr = roomPriceField.getText().trim();
+   
 
-        if (number.isEmpty() || type == null || capStr.isEmpty() || priceStr.isEmpty()) {
-            showError("Validation", "All fields are required.");
-            return;
-        }
+   
 
-        try {
-            int    capacity = Integer.parseInt(capStr);
-            double price    = Double.parseDouble(priceStr);
-
-            if (capacity <= 0 || price <= 0) {
-                showError("Validation", "Capacity and price must be greater than zero.");
-                return;
-            }
-
-            Room room = new Room(0, number, type, capacity, price, List.of());
-            if(isEditMode){
-                UpdatingRoomRequest request = new UpdatingRoomRequest(number,type,selectedPhotos,price,capacity,selectedRoom.id());
-                roomService.update(request);
-            }
-            if(!isEditMode) roomService.add(room, selectedPhotos);
-
-
-            clearRoomForm();
-            showFormPanel(false);
-
-        } catch (NumberFormatException e) {
-            showError("Validation", "Capacity must be a whole number, price must be a decimal.");
-        }
-    }
-
-    @FXML
-    private void onCancelForm() {
-        clearRoomForm();
-        showFormPanel(false);
-    }
-
-    @FXML
-    private void onSelectPhotos() {
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle("Select Room Photos");
-        chooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter("Images", "*.jpg", "*.jpeg", "*.png")
-        );
-        List<File> files = chooser.showOpenMultipleDialog(
-                selectPhotosBtn.getScene().getWindow()
-        );
-        if (files != null && !files.isEmpty()) {
-            selectedPhotos = files;
-            photosSelectedLabel.setText(files.size() + " photo(s) selected");
-            logger.info("Selected {} photos", files.size());
-        }
-    }
-
-    @FXML
-    private void onRoomSearch() {
-        String query = roomSearchField.getText().trim().toLowerCase();
-        if (query.isEmpty()) {
-            roomTable.setItems(roomService.getRooms());
-            return;
-        }
-        roomTable.setItems(
-                roomService.getRooms().filtered(r ->
-                        r.number().toLowerCase().contains(query) ||
-                                r.type().toLowerCase().contains(query)
-                )
-        );
-    }
+    
 
     @FXML
     public void onGuestSearch(){
@@ -732,24 +577,10 @@ public class MainController {
         reservationTable.setItems(reservationService.getReservations().filtered(r-> r.number().toLowerCase().contains(query) || r.guestName().toLowerCase().contains(query)));
     }
 
-    @FXML
-    private void onRoomSelected() {
-        selectedRoom = roomTable.getSelectionModel().getSelectedItem();
-    }
+    
+    
 
-    private void showFormPanel(boolean show) {
-        roomFormPanel.setVisible(show);
-        roomFormPanel.setManaged(show);
-    }
-
-    private void clearRoomForm() {
-        roomNumberField.clear();
-        roomTypeCombo.setValue(null);
-        roomCapacityField.clear();
-        roomPriceField.clear();
-        selectedPhotos = new ArrayList<>();
-        photosSelectedLabel.setText("No photos selected");
-    }
+    
 
 
     @FXML
@@ -820,20 +651,7 @@ public class MainController {
     }
 
 
-    private void updateStats() {
-        if (roomService == null) return;
-        Platform.runLater(() -> {
-            int total = roomService.getRooms().size();
-            roomService.findByAvailability(RoomAvailability.OCCUPIED).thenAccept(count -> Platform.runLater(() -> {
-                statOccupied.setText(String.valueOf(count));
-            }));
-            roomService.findByAvailability(RoomAvailability.FREE).thenAccept(count->Platform.runLater(()->{
-                statAvailable.setText(String.valueOf(count));
-            }));
-            statTotal.setText(String.valueOf(total));
-            logger.debug("Stats updated: {} rooms", total);
-        });
-    }
+    
 
     private void openMainScreen(Stage stage) {
         try {
