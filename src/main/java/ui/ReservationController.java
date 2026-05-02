@@ -29,14 +29,12 @@ public class ReservationController {
     @FXML private ComboBox<Room>              roomCombo;
     @FXML private DatePicker                  checkInPicker;
     @FXML private DatePicker                  checkOutPicker;
-    @FXML private ComboBox<ReservationStatus> statusCombo;
     @FXML private Label                       errorLabel;
 
 
 
     @FXML
     public void initialize() {
-        setupStatusCombo();
         setupDateValidation();
         hideError();
     }
@@ -100,33 +98,7 @@ public class ReservationController {
 
 
 
-    private void setupStatusCombo() {
-        statusCombo.setItems(FXCollections.observableArrayList(
-                ReservationStatus.PENDING,
-                ReservationStatus.CONFIRMED,
-                ReservationStatus.CANCELLED,
-                ReservationStatus.COMPLETED
-        ));
-        statusCombo.setValue(ReservationStatus.PENDING);
 
-        // display friendly label
-        statusCombo.setCellFactory(lv -> new ListCell<>() {
-            @Override
-            protected void updateItem(ReservationStatus status, boolean empty) {
-                super.updateItem(status, empty);
-                setText(empty || status == null ? null : status.name());
-                if (status != null) {
-                    String color = switch (status) {
-                        case CONFIRMED -> "#4caf82";
-                        case PENDING   -> "#c9874c";
-                        case CANCELLED -> "#7a7570";
-                        case COMPLETED -> "#7a7570";
-                    };
-                    setStyle("-fx-text-fill: " + color + ";");
-                }
-            }
-        });
-    }
 
     private void setupDateValidation() {
         checkInPicker.setValue(LocalDate.now());

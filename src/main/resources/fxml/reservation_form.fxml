@@ -62,13 +62,6 @@
                            -fx-background-radius: 6px;"/>
     </VBox>
 
-    <!-- STATUS -->
-    <VBox spacing="5">
-        <Label text="STATUS" styleClass="form-label"/>
-        <ComboBox fx:id="statusCombo"
-                  styleClass="form-combo"
-                  maxWidth="Infinity"/>
-    </VBox>
 
     <!-- ERROR -->
     <Label fx:id="errorLabel"

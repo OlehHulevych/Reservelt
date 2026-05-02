@@ -7,7 +7,6 @@ repository\UserRepository.class
 Interfaces\Repositories\IRoomReservation.class
 ui\ReservationController$5.class
 ui\MainController$3.class
-ui\ReservationController$8.class
 ui\RegistrationController.class
 ui\StaffController.class
 ui\ReservationController$1.class
@@ -17,7 +16,6 @@ util\TableFactory$2.class
 service\GuestService.class
 enums\RoomAvailability.class
 util\TableFactory.class
-ui\ReservationController$7.class
 ui\MainController$2.class
 model\RoomPhoto.class
 repository\GuestRepository.class
