@@ -1,5 +1,6 @@
 package service;
 
+import Requests.UpdatingRoomRequest;
 import enums.RoomAvailability;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -78,6 +79,13 @@ public class RoomService {
             logger.error("Failed to delete room {}",e.getMessage());
             return false;
        }
+    }
+
+    public void update(UpdatingRoomRequest request){
+        if(request==null || request.roomId()<0){
+            logger.warn("Required data is missing");
+        }
+        roomRepository.updateRoom(request).thenRun(() -> Platform.runLater(this::loadAll));
     }
 
     public void findById(int id){

@@ -19,7 +19,7 @@ import java.util.concurrent.Executors;
 public class GuestRepository implements IGuestRepository {
     private static final Logger logger = LoggerFactory.getLogger(GuestRepository.class);
     private final ExecutorService executor = Executors.newFixedThreadPool(2);
-    public GuestRepository() throws SQLException {
+    public GuestRepository() {
 
     }
     @Override
@@ -61,10 +61,10 @@ public class GuestRepository implements IGuestRepository {
                         logger.error("The user is not found");
                         return Optional.empty();
                     }
-                    logger.info("id    : {}", guest.id());
-                    logger.info("name  : {}", guest.name());
-                    logger.info("email : {}", guest.email());
-                    logger.info("phone : {}", guest.phone());
+                    logger.info("found id    : {}", guest.id());
+                    logger.info("found name  : {}", guest.name());
+                    logger.info("found email : {}", guest.email());
+                    logger.info("found phone : {}", guest.phone());
                     return Optional.of(guest);
                 }
             }

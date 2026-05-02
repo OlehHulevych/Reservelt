@@ -1,5 +1,6 @@
 package Interfaces.Repositories;
 
+import Requests.UpdatingRoomRequest;
 import enums.RoomAvailability;
 import model.Room;
 
@@ -15,4 +16,6 @@ public interface IRoomReservation {
     public void delete(int id) throws ExecutionException, InterruptedException;
     public CompletableFuture<Optional<Room>> findById(int id);
     public CompletableFuture<Long> findByAvailability(RoomAvailability availability);
+    public CompletableFuture<Void> updateRoom(UpdatingRoomRequest request);
+
 }

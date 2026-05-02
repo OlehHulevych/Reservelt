@@ -1,6 +1,7 @@
 package repository;
 
 import Interfaces.Repositories.IRoomReservation;
+import Requests.UpdatingRoomRequest;
 import enums.RoomAvailability;
 import model.Reservation;
 import model.ReservationStatus;
@@ -46,7 +47,7 @@ public class RoomRepository implements IRoomReservation {
                 }
                 return true;
             }catch (Exception e){
-                logger.error("Failed to save room {}"+room.number(), e);
+                logger.error("Failed to save room {} "+room.id(), e.getMessage());
                 return false;
             }
         }, executor);
@@ -143,6 +144,31 @@ public class RoomRepository implements IRoomReservation {
         return 0L;
         },executor);
     }
+    @Override
+    public CompletableFuture<Void> updateRoom(UpdatingRoomRequest request) {
+        return CompletableFuture.runAsync(()->{
+            if(request==null || request.roomId()<0){
+                logger.warn("Room is requierd");
+                return;
+            };
+            try(Session session = HibernateUtil.getSessionFactory().openSession()){
+                Transaction ts = session.beginTransaction();
+                Room room = session.get(Room.class, request.roomId());
+                if(request.price()>0) room.setPrice(request.price());
+                if(request.capacity()>0) room.setCapacity(request.capacity());
+                if(request.number() != null) room.setNumber(request.number());
+                if(request.type()!=null) room.setType(request.type());
+
+                ts.commit();
+            } catch (Exception e) {
+                logger.error("Failed during updating room");
+            }
+            if(!request.newPhotos().isEmpty()){
+                _photoService.savePhotos(request.newPhotos(), request.roomId());
+            }
+        });
+    }
+
 
 
 }

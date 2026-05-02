@@ -2,8 +2,10 @@ package repository;
 
 import DTOs.ReservationDTO;
 import Exceptions.ReservationConflictException;
+import Exceptions.RoomNotFoundException;
 import Interfaces.Repositories.IReservationRepository;
 import Requests.ReservationRequest;
+import Requests.UpdatingRoomRequest;
 import model.Guest;
 import model.Reservation;
 import model.ReservationStatus;
@@ -198,5 +200,7 @@ public class ReservationRepository implements IReservationRepository {
             }
         },executor);
     }
+
+
 
 }

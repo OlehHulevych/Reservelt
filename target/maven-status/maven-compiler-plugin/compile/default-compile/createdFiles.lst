@@ -32,3 +32,4 @@ util\TableFactory$1.class
 util\PhotoService.class
 ui\ReservationController$6.class
 ui\StaffController$1.class
+Requests\UpdatingRoomRequest.class

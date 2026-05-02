@@ -27,6 +27,7 @@ E:\CVUT\hulevole\src\main\java\model\ReservationStatus.java
 E:\CVUT\hulevole\src\main\java\Interfaces\Repositories\IRoomReservation.java
 E:\CVUT\hulevole\src\main\java\enums\Role.java
 E:\CVUT\hulevole\src\main\java\model\Room.java
+E:\CVUT\hulevole\src\main\java\Requests\UpdatingRoomRequest.java
 E:\CVUT\hulevole\src\main\java\util\PhotoService.java
 E:\CVUT\hulevole\src\main\java\Interfaces\Repositories\IUserRepository.java
 E:\CVUT\hulevole\src\main\java\util\PasswordService.java

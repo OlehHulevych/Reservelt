@@ -1,6 +1,7 @@
 package ui;
 
 import DTOs.ReservationDTO;
+import Requests.UpdatingRoomRequest;
 import enums.RoomAvailability;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleObjectProperty;
@@ -658,7 +659,12 @@ public class MainController {
             }
 
             Room room = new Room(0, number, type, capacity, price, List.of());
-            roomService.add(room, selectedPhotos);
+            if(isEditMode){
+                UpdatingRoomRequest request = new UpdatingRoomRequest(number,type,selectedPhotos,price,capacity,selectedRoom.id());
+                roomService.update(request);
+            }
+            if(!isEditMode) roomService.add(room, selectedPhotos);
+
 
             clearRoomForm();
             showFormPanel(false);

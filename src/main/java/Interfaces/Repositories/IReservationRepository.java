@@ -2,6 +2,7 @@ package Interfaces.Repositories;
 
 import DTOs.ReservationDTO;
 import Requests.ReservationRequest;
+import Requests.UpdatingRoomRequest;
 import model.Reservation;
 import model.ReservationStatus;
 

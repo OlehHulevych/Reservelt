@@ -25,77 +25,60 @@ public class PhotoService {
     }
 
     public boolean savePhotos(List<File> photos, int roomId) {
-        System.out.println("=== savePhotos START ===");
-        System.out.println("roomId: " + roomId);
-        System.out.println("photos count: " + photos.size());
-        System.out.println("PHOTOS_DIR: " + PHOTOS_DIR);
-
-        if (photos == null || photos.isEmpty()) {
-            System.out.println("No photos to save");
-            return true;
-        }
+        if (photos == null || photos.isEmpty()) return true;
 
         try {
             Files.createDirectories(Path.of(PHOTOS_DIR));
-            System.out.println("Directory ready: " + new File(PHOTOS_DIR).getAbsolutePath());
         } catch (Exception e) {
-            System.err.println("Failed to create directory: " + e.getMessage());
+            logger.error("Failed to create directory: {}", e.getMessage());
             return false;
         }
 
-        for (int i = 0; i < photos.size(); i++) {
-            File photo = photos.get(i);
-            System.out.println("--- Photo " + i + " ---");
-            System.out.println("File: " + photo.getAbsolutePath());
-            System.out.println("Exists: " + photo.exists());
-            System.out.println("isMain: " + (i == 0));
+        // One session for ALL photos
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            Transaction tx = session.beginTransaction();
 
-            boolean isMain = (i == 0);
+            Room room = session.get(Room.class, roomId);
+            if (room == null) {
+                logger.error("Room {} not found", roomId);
+                tx.rollback();
+                return false;
+            }
 
-            try {
-                String extension  = getExtension(photo.getName());
-                String fileName   = "room_" + roomId + "_" + i + "_" +
-                        System.currentTimeMillis() + "." + extension;
-                String targetPath = PHOTOS_DIR + fileName;
+            for (int i = 0; i < photos.size(); i++) {
+                File photo = photos.get(i);
+                try {
+                    String extension  = getExtension(photo.getName());
+                    String fileName   = "room_" + roomId + "_" + i + "_" +
+                            System.currentTimeMillis() + "." + extension;
+                    String targetPath = PHOTOS_DIR + fileName;
 
-                System.out.println("Copying to: " + targetPath);
-                Files.copy(photo.toPath(), Path.of(targetPath),
-                        StandardCopyOption.REPLACE_EXISTING);
-                System.out.println("Copy SUCCESS");
-
-                try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-                    Transaction tr = session.beginTransaction();
-
-                    System.out.println("Looking for room with id: " + roomId);
-                    Room room = session.get(Room.class, roomId);
-                    System.out.println("Room found: " + (room != null));
-
-                    if (room == null) {
-                        System.err.println("Room " + roomId + " not found in DB!");
-                        tr.rollback();
-                        return false;
-                    }
+                    Files.copy(photo.toPath(), Path.of(targetPath),
+                            StandardCopyOption.REPLACE_EXISTING);
 
                     RoomPhoto roomPhoto = new RoomPhoto();
                     roomPhoto.setRoom(room);
                     roomPhoto.setPath(targetPath);
-                    roomPhoto.setMain(isMain);
-
+                    roomPhoto.setMain(i == 0);
                     session.persist(roomPhoto);
-                    tr.commit();
-                    System.out.println("RoomPhoto saved for room " + roomId);
+
+                } catch (Exception e) {
+                    logger.error("Failed on photo {}: {}", i, e.getMessage());
+                    tx.rollback();
+                    return false;
                 }
-
-            } catch (Exception e) {
-                System.err.println("FAILED on photo " + i + ": " + e.getMessage());
-                e.printStackTrace();
-                return false;
             }
-        }
 
-        System.out.println("=== savePhotos END — all saved ===");
-        return true;
+            tx.commit();
+            logger.info("Saved {} photos for room {}", photos.size(), roomId);
+            return true;
+
+        } catch (Exception e) {
+            logger.error("Failed to save photos: {}", e.getMessage());
+            return false;
+        }
     }
+
     public boolean deletePhoto(RoomPhoto photo) {
         if(photo.id()==0){
             return false;
