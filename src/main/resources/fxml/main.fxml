@@ -127,11 +127,10 @@
                     <fx:include fx:id="guest"
                                 source="guest_panel.fxml"
                                 visible="false"/>
-                    <VBox fx:id="staffPanel"
-                          styleClass="content-area"
-                          spacing="16"
-                          visible="false"
-                          managed="false"/>
+                    <fx:include fx:id="staff"
+                                source="staff.fxml"
+                                visible="false"
+                                managed="false"/>
                 </StackPane>
             </VBox>
         </HBox>

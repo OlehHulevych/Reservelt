@@ -1,5 +1,5 @@
 package ui;
-import DTOs.ReservationDTO;
+
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -7,7 +7,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-import model.ReservationStatus;
+
 import model.Room;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +31,7 @@ import java.util.List;
 public class MainController {
 
     @FXML private javafx.scene.Node reservation;
+    @FXML private javafx.scene.Node staff;
     @FXML private ReservationPanelController reservationController;
     private static final Logger logger = LoggerFactory.getLogger(MainController.class);
     @FXML private javafx.scene.Node guest;
@@ -43,7 +44,7 @@ public class MainController {
     private AuthorizationService        authService;
     private ClockService       clockService;
     private GuestService guestService;
-    private StaffController staffController;
+    @FXML private StaffController staffController;
     @FXML private RoomController roomController;
     
 
@@ -61,30 +62,14 @@ public class MainController {
     @FXML private Button tabGuests;
     @FXML private Button tabStaff;
 
-
-
-
-
-    @FXML private VBox staffPanel;
-
-
     @FXML private javafx.scene.Node room;
-
-
-
-
-
     private Runnable onRegisterSuccess;
-
-
     @FXML
     public void initialize() {
 
         showPanel("rooms");
 
     }
-
-
 
     public void setRoomService(RoomService roomService) {
         this.roomService = roomService;
@@ -98,12 +83,11 @@ public class MainController {
         this.onRegisterSuccess = onRegisterSuccess;
     }
 
-
-
     public void setUserRepo(UserRepository userRepo){
 
         this.userRepo = userRepo;
-        setupStaffPanel();
+        staffController.setUserRepository(userRepo);
+        staffController.setAuthorizationService(authService);
     }
 
     public void setGuestService(GuestService guestService){
@@ -143,96 +127,7 @@ public class MainController {
         this.clockService = clockService;
         clockService.start(clockLabel);
     }
-    @FXML
-    private void onChangeStatus(ReservationDTO dto) {
-        ChoiceDialog<ReservationStatus> dialog = new ChoiceDialog<>(
-                dto.status(),
-                ReservationStatus.PENDING,
-                ReservationStatus.CONFIRMED,
-                ReservationStatus.CANCELLED,
-                ReservationStatus.COMPLETED
-        );
-        dialog.setTitle("Change Status");
-        dialog.setHeaderText("Reservation #" + dto.id() + " — " + dto.guestName());
-        dialog.setContentText("Select new status:");
 
-        dialog.getDialogPane().getStylesheets().add(
-                getClass().getResource("/css/style.css").toExternalForm()
-        );
-
-        dialog.getDialogPane().setStyle(
-                "-fx-background-color: #181818;" +
-                        "-fx-border-color: #2a2a2a;" +
-                        "-fx-border-width: 1px;"
-        );
-
-        dialog.getDialogPane().lookup(".header-panel").setStyle(
-                "-fx-background-color: #181818;"
-        );
-        dialog.getDialogPane().lookup(".header-panel .label").setStyle(
-                "-fx-text-fill: #f0ece4; -fx-font-size: 13px;"
-        );
-
-        dialog.getDialogPane().lookup(".content.label").setStyle(
-                "-fx-text-fill: #7a7570; -fx-font-size: 12px;"
-        );
-
-        dialog.getDialogPane().lookupAll(".button").forEach(node ->
-                node.setStyle(
-                        "-fx-background-color: #c9a84c;" +
-                                "-fx-text-fill: #0f0f0f;" +
-                                "-fx-font-weight: 500;" +
-                                "-fx-background-radius: 6px;" +
-                                "-fx-padding: 7 14 7 14;" +
-                                "-fx-cursor: hand;"
-                )
-        );
-
-        Button cancelButton = (Button) dialog.getDialogPane()
-                .lookupButton(ButtonType.CANCEL);
-        if (cancelButton != null) {
-            cancelButton.setStyle(
-                    "-fx-background-color: transparent;" +
-                            "-fx-border-color: #2a2a2a;" +
-                            "-fx-border-width: 1px;" +
-                            "-fx-border-radius: 6px;" +
-                            "-fx-text-fill: #7a7570;" +
-                            "-fx-padding: 7 14 7 14;" +
-                            "-fx-cursor: hand;"
-            );
-        }
-
-        dialog.showAndWait().ifPresent(newStatus -> {
-            if (newStatus != dto.status()) {
-                reservationService.changeStatus(dto.id(), newStatus);
-                logger.info("Reservation {} status changed to {}", dto.id(), newStatus);
-            }
-        });
-    }
-
-
-
-
-    private void setupStaffPanel() {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/staff.fxml")
-            );
-            VBox staffContent = loader.load();
-            staffPanel.getChildren().clear();
-            staffPanel.getChildren().add(staffContent);
-
-            staffController = loader.getController();
-            staffController.setAuthorizationService(authService);
-            staffController.setUserRepository(userRepo);
-
-
-
-
-        } catch (Exception e) {
-            logger.error("Failed to load staff panel", e);
-        }
-    }
 
 
 
@@ -253,7 +148,7 @@ public class MainController {
         setPanel(room, false);              // fx:id="room"
         setPanel(reservation, false);
         setPanel(guest, false);
-        setPanel(staffPanel, false);
+        setPanel(staff, false);
 
         List.of(tabRooms, tabReservations, tabGuests, tabStaff,
                         navRooms, navReservations, navGuests, navStaff)
@@ -276,7 +171,7 @@ public class MainController {
                 navGuests.getStyleClass().add("active");
             }
             case "staff" -> {
-                setPanel(staffPanel, true);
+                setPanel(staff, true);
                 tabStaff.getStyleClass().add("active");
                 navStaff.getStyleClass().add("active");
             }
