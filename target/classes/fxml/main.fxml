@@ -15,7 +15,7 @@
     <top>
         <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="16">
 
-            <HBox alignment="CENTER_LEFT" spacing="0">
+            <HBox alignment="CENTER_LEFT">
                 <Label text="Reserve" styleClass="logo-text"/>
                 <Label text="It" styleClass="logo-text-muted"/>
             </HBox>
@@ -120,93 +120,13 @@
                                 visible="true"/>
 
 
-                    <VBox fx:id="reservationsPanel"
-                          styleClass="content-area"
-                          spacing="16"
-                          visible="false">
+                    <fx:include fx:id="reservation"
+                                source="reservation_panel.fxml"
+                                visible="false"/>
 
-                        <!-- TOOLBAR -->
-                        <HBox spacing="10" alignment="CENTER_LEFT">
-                            <TextField fx:id="resSearchField"
-                                       styleClass="search-field"
-                                       promptText="Search guest, room..."
-                                       prefWidth="240"
-                                       onKeyPressed="#onResSearch"
-                            />
-                            <DatePicker fx:id="resFromDate"
-                                        styleClass="form-input"
-                                        prefWidth="140"/>
-                            <DatePicker fx:id="resToDate"
-                                        styleClass="form-input"
-                                        prefWidth="140"/>
-                            <Button text="Filter"
-                                    styleClass="btn-ghost"
-                                    onAction="#onFilterReservations"/>
-                            <Region HBox.hgrow="ALWAYS"/>
-                            <Button text="+ New Reservation"
-                                    styleClass="btn-primary"
-                                    onAction="#onNewReservation"/>
-                        </HBox>
-
-                        <TableView fx:id="reservationTable"
-                                   styleClass="main-table"
-                                   VBox.vgrow="ALWAYS">
-
-                            <columns>
-                                <TableColumn fx:id="colResId"       text="#"         prefWidth="50"/>
-                                <TableColumn fx:id="colResGuest"    text="GUEST"     prefWidth="160"/>
-                                <TableColumn fx:id="colResRoom"     text="ROOM"      prefWidth="80"/>
-                                <TableColumn fx:id="colResCheckIn"  text="CHECK-IN"  prefWidth="110"/>
-                                <TableColumn fx:id="colResCheckOut" text="CHECK-OUT" prefWidth="110"/>
-                                <TableColumn fx:id="colResStatus"   text="STATUS"    prefWidth="110"/>
-                                <TableColumn fx:id="colResActions"  text=""          prefWidth="100"/>
-                            </columns>
-
-                            <placeholder>
-                                <Label text="No reservations found" styleClass="muted-text"/>
-                            </placeholder>
-                        </TableView>
-
-
-                        <VBox fx:id="calendarContainer" styleClass="calendar-card" spacing="10"/>
-
-                    </VBox>
-
-                    <VBox fx:id="guestsPanel"
-                          styleClass="content-area"
-                          spacing="16"
-                          visible="false">
-
-                        <HBox spacing="10" alignment="CENTER_LEFT">
-                            <TextField fx:id="guestSearchField"
-                                       styleClass="search-field"
-                                       promptText="Search by name, email..."
-                                       onKeyPressed="#onGuestSearch"
-                                       prefWidth="280"/>
-                            <Region HBox.hgrow="ALWAYS"/>
-                            <Button text="+ Add Guest"
-                                    styleClass="btn-primary"
-                                    onAction="#onAddGuest"/>
-                        </HBox>
-
-                        <TableView fx:id="guestTable"
-                                   styleClass="main-table"
-                                   VBox.vgrow="ALWAYS">
-
-                            <columns>
-                                <TableColumn fx:id="colGuestName"  text="NAME"         prefWidth="180"/>
-                                <TableColumn fx:id="colGuestEmail" text="EMAIL"        prefWidth="200"/>
-                                <TableColumn fx:id="colGuestPhone" text="PHONE"        prefWidth="160"/>
-                                <TableColumn fx:id="colGuestRes"   text="RESERVATIONS" prefWidth="120"/>
-                                <TableColumn fx:id="colGuestAct"   text=""             prefWidth="80"/>
-                            </columns>
-
-                            <placeholder>
-                                <Label text="No guests found" styleClass="muted-text"/>
-                            </placeholder>
-                        </TableView>
-
-                    </VBox>
+                    <fx:include fx:id="guest"
+                                source="guest_panel.fxml"
+                                visible="false"/>
                     <VBox fx:id="staffPanel"
                           styleClass="content-area"
                           spacing="16"

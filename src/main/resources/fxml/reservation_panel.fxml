@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ui.Panels.ReservationPanelController"
+      styleClass="content-area"
+      spacing="16"
+      stylesheets="@../css/style.css">
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <TextField fx:id="resSearchField"
+                   styleClass="search-field"
+                   promptText="Search guest, room..."
+                   prefWidth="240"
+                   onKeyPressed="#onResSearch"/>
+        <DatePicker fx:id="resFromDate"
+                    styleClass="form-input"
+                    prefWidth="140"/>
+        <DatePicker fx:id="resToDate"
+                    styleClass="form-input"
+                    prefWidth="140"/>
+        <Button text="Filter"
+                styleClass="btn-ghost"
+                onAction="#onFilterReservations"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="+ New Reservation"
+                styleClass="btn-primary"
+                onAction="#onNewReservation"/>
+    </HBox>
+
+    <TableView fx:id="reservationTable"
+               styleClass="main-table"
+               VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colResId"       text="#"         prefWidth="50"/>
+            <TableColumn fx:id="colResGuest"    text="GUEST"     prefWidth="160"/>
+            <TableColumn fx:id="colResRoom"     text="ROOM"      prefWidth="80"/>
+            <TableColumn fx:id="colResCheckIn"  text="CHECK-IN"  prefWidth="110"/>
+            <TableColumn fx:id="colResCheckOut" text="CHECK-OUT" prefWidth="110"/>
+            <TableColumn fx:id="colResStatus"   text="STATUS"    prefWidth="110"/>
+            <TableColumn fx:id="colResActions"  text=""          prefWidth="100"/>
+        </columns>
+        <placeholder>
+            <Label text="No reservations found" styleClass="muted-text"/>
+        </placeholder>
+    </TableView>
+
+    <VBox fx:id="calendarContainer" styleClass="calendar-card" spacing="10"/>
+
+</VBox>

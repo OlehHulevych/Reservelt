@@ -1,24 +1,12 @@
 package ui;
-
 import DTOs.ReservationDTO;
-import Requests.UpdatingRoomRequest;
-import enums.RoomAvailability;
-import javafx.application.Platform;
-import javafx.beans.property.SimpleObjectProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.collections.FXCollections;
-import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.stage.FileChooser;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
-import model.Guest;
+
 import model.ReservationStatus;
 import model.Room;
 import org.slf4j.Logger;
@@ -28,20 +16,26 @@ import service.AuthorizationService;
 import service.GuestService;
 import service.ReservationService;
 import service.RoomService;
-import util.CalendarGridPane;
-import util.ClockService;
-import util.TableFactory;
+import ui.Panels.GuestPanelController;
+import ui.Panels.ReservationPanelController;
 
-import java.io.File;
+import util.ClockService;
+
+
 import java.io.IOException;
-import java.time.LocalDate;
-import java.time.YearMonth;
-import java.util.ArrayList;
+
+
+
 import java.util.List;
 
 public class MainController {
 
+    @FXML private javafx.scene.Node reservation;
+    @FXML private ReservationPanelController reservationController;
     private static final Logger logger = LoggerFactory.getLogger(MainController.class);
+    @FXML private javafx.scene.Node guest;
+    @FXML private GuestPanelController guestController;
+
 
     private RoomService        roomService;
     private UserRepository userRepo;
@@ -69,8 +63,8 @@ public class MainController {
 
 
 
-    @FXML private VBox reservationsPanel;
-    @FXML private VBox guestsPanel;
+
+
     @FXML private VBox staffPanel;
 
 
@@ -79,36 +73,13 @@ public class MainController {
 
 
 
-    @FXML private TextField               resSearchField;
-    @FXML private DatePicker              resFromDate;
-    @FXML private DatePicker              resToDate;
-    @FXML private TableView<ReservationDTO>  reservationTable;
-    @FXML private TableColumn<ReservationDTO, Integer>           colResId;
-    @FXML private TableColumn<ReservationDTO, String>            colResGuest;
-    @FXML private TableColumn<ReservationDTO, String>            colResRoom;
-    @FXML private TableColumn<ReservationDTO, LocalDate>         colResCheckIn;
-    @FXML private TableColumn<ReservationDTO, LocalDate>         colResCheckOut;
-    @FXML private TableColumn<ReservationDTO, ReservationStatus> colResStatus;
-    @FXML private TableColumn<ReservationDTO, Void>              colResActions;
 
-    @FXML private TextField        guestSearchField;
-    @FXML private TableView<Guest> guestTable;
-    @FXML private TableColumn<Guest, String> colGuestName;
-    @FXML private TableColumn<Guest, String> colGuestEmail;
-    @FXML private TableColumn<Guest, String> colGuestPhone;
-    @FXML private TableColumn<Guest, Void>   colGuestAct;
-
-    private CalendarGridPane calendarGrid;
-    private Label            monthLabel;
     private Runnable onRegisterSuccess;
 
 
     @FXML
     public void initialize() {
 
-        setupReservationTable();
-        setupGuestTable();
-        setupCalendar();
         showPanel("rooms");
 
     }
@@ -118,6 +89,7 @@ public class MainController {
     public void setRoomService(RoomService roomService) {
         this.roomService = roomService;
         roomController.setRoomService(roomService);
+        reservationController.setRoomService(roomService);
 
         
     }
@@ -136,8 +108,9 @@ public class MainController {
 
     public void setGuestService(GuestService guestService){
         this.guestService = guestService;
-        guestTable.setItems(guestService.getGuests());
-        guestService.loadAll();
+        guestController.setGuestService(guestService);
+        guestController.setReservationService(reservationService);
+        reservationController.setGuestService(guestService);
     }
 
     private void applyRolePermission(){
@@ -153,14 +126,7 @@ public class MainController {
 
     public void setReservationService(ReservationService reservationService) {
         this.reservationService = reservationService;
-        reservationTable.setItems(reservationService.getReservations());
-
-        reservationService.getReservations().addListener(
-                (ListChangeListener<ReservationDTO>) change ->
-                        calendarGrid.refresh(reservationService.getReservations())
-        );
-
-        reservationService.loadAll();
+        reservationController.setReservationService(reservationService);
     }
 
     public void setAuthService(AuthorizationService authService) {
@@ -177,172 +143,6 @@ public class MainController {
         this.clockService = clockService;
         clockService.start(clockLabel);
     }
-
-
-
-
-    private void setupReservationTable() {
-        colResId.setCellValueFactory(data ->
-                new SimpleObjectProperty<>(data.getValue().id())
-        );
-        colResGuest.setCellValueFactory(data ->
-                new SimpleStringProperty(data.getValue().guestName())
-        );
-        colResRoom.setCellValueFactory(data ->
-                new SimpleStringProperty(data.getValue().number())
-        );
-        colResCheckIn.setCellValueFactory(data ->
-                new SimpleObjectProperty<>(data.getValue().checkIn())
-        );
-        colResCheckOut.setCellValueFactory(data ->
-                new SimpleObjectProperty<>(data.getValue().checkOut())
-        );
-        colResStatus.setCellValueFactory(data ->
-                new SimpleObjectProperty<>(data.getValue().status())
-        );
-
-        colResId.setCellFactory(col      -> TableFactory.darkCell(
-                item -> String.valueOf(item), "-fx-text-fill: #7a7570;"
-        ));
-        colResGuest.setCellFactory(col   -> TableFactory.darkCell(
-                item -> item, "-fx-text-fill: #f0ece4;"
-        ));
-        colResRoom.setCellFactory(col    -> TableFactory.darkCell(
-                item -> item, "-fx-font-weight: bold; -fx-text-fill: #c9a84c;"
-        ));
-        colResCheckIn.setCellFactory(col -> TableFactory.darkCell(
-                item -> item.toString(), "-fx-text-fill: #f0ece4;"
-        ));
-        colResCheckOut.setCellFactory(col -> TableFactory.darkCell(
-                item -> item.toString(), "-fx-text-fill: #f0ece4;"
-        ));
-
-        colResStatus.setCellFactory(col -> new TableCell<>() {
-            @Override
-            protected void updateItem(ReservationStatus status, boolean empty) {
-                super.updateItem(status, empty);
-                if (empty || status == null) {
-                    setText(null);
-                    setStyle("-fx-background-color: transparent;");
-                } else {
-                    setText(status.name());
-                    String color = switch (status) {
-                        case CONFIRMED -> "#4caf82";
-                        case PENDING   -> "#c9874c";
-                        case CANCELLED -> "#7a7570";
-                        case COMPLETED -> "#7a7570";
-                    };
-                    setStyle("-fx-text-fill: " + color +
-                            "; -fx-font-weight: 500; -fx-background-color: transparent;");
-                }
-            }
-        });
-
-        colResActions.setCellFactory(col -> TableFactory.deleteCell(
-                (dto, index) -> onDeleteReservation(dto)
-        ));
-
-        reservationTable.setRowFactory(tv -> TableFactory.darkRow());
-        reservationTable.setColumnResizePolicy(
-                TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS
-        );
-        colResActions.setCellValueFactory(data ->
-                new SimpleObjectProperty<>(null)
-        );
-
-        colResActions.setCellFactory(col -> new TableCell<>() {
-            private final Button statusBtn = new Button("⟳");
-            private final Button cancelBtn = new Button("✕");
-            private final HBox   box       = new HBox(6, statusBtn, cancelBtn);
-
-            {
-                statusBtn.getStyleClass().add("btn-icon");
-                cancelBtn.getStyleClass().addAll("btn-icon", "btn-icon-delete");
-                box.setAlignment(Pos.CENTER_LEFT);
-
-                statusBtn.setOnAction(e -> {
-                    int index = getIndex();
-                    if (index < 0 || index >= getTableView().getItems().size()) return;
-                    ReservationDTO dto = getTableView().getItems().get(index);
-                    onChangeStatus(dto);
-                });
-
-                cancelBtn.setOnAction(e -> {
-                    int index = getIndex();
-                    if (index < 0 || index >= getTableView().getItems().size()) return;
-                    ReservationDTO dto = getTableView().getItems().get(index);
-                    onDeleteReservation(dto);
-                });
-            }
-
-            @Override
-            protected void updateItem(Void item, boolean empty) {
-                super.updateItem(item, empty);
-                setStyle("-fx-background-color: transparent;");
-                setGraphic(empty ? null : box);
-            }
-        });
-    }
-
-
-
-
-    private void setupGuestTable() {
-        colGuestName.setCellValueFactory(data ->
-                new SimpleStringProperty(data.getValue().name())
-        );
-        colGuestEmail.setCellValueFactory(data ->
-                new SimpleStringProperty(data.getValue().email())
-        );
-        colGuestPhone.setCellValueFactory(data ->
-                new SimpleStringProperty(data.getValue().phone())
-        );
-
-        colGuestName.setCellFactory(col  -> TableFactory.darkCell(
-                item -> item, "-fx-text-fill: #f0ece4;"
-        ));
-        colGuestEmail.setCellFactory(col -> TableFactory.darkCell(
-                item -> item, "-fx-text-fill: #7a7570;"
-        ));
-        colGuestPhone.setCellFactory(col -> TableFactory.darkCell(
-                item -> item, "-fx-text-fill: #7a7570;"
-        ));
-
-        colGuestAct.setCellValueFactory(data ->
-                new SimpleObjectProperty<>(null)
-        );
-        colGuestAct.setCellFactory(col -> TableFactory.deleteCell(
-                (guest, index) -> onDeleteGuest(guest)
-        ));
-
-        guestTable.setRowFactory(tv -> TableFactory.darkRow());
-        guestTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
-    }
-
-    @FXML
-    private void onAddGuest(){
-        try{
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/guest_form.fxml")
-            );
-
-            Stage dialog = new Stage();
-            dialog.initModality(Modality.APPLICATION_MODAL);
-            dialog.setTitle("Add guest");
-            dialog.setScene(new Scene(loader.load()));
-            dialog.setResizable(false);
-            GuestController guestController = loader.getController();
-            guestController.setGuestService(guestService);
-
-            guestController.setStage(dialog);
-            dialog.showAndWait();
-
-        }
-        catch (Exception e){
-            logger.error("Something went wrong {}", e.getMessage());
-        }
-    }
-
     @FXML
     private void onChangeStatus(ReservationDTO dto) {
         ChoiceDialog<ReservationStatus> dialog = new ChoiceDialog<>(
@@ -436,52 +236,6 @@ public class MainController {
 
 
 
-
-
-
-    private void setupCalendar() {
-        calendarGrid = new CalendarGridPane(YearMonth.now());
-
-
-        monthLabel = new Label(calendarGrid.getMonthTitle());
-        monthLabel.getStyleClass().add("calendar-title");
-
-        // prev / next buttons
-        Button prevBtn = new Button("‹");
-        Button nextBtn = new Button("›");
-        prevBtn.getStyleClass().add("btn-ghost");
-        nextBtn.getStyleClass().add("btn-ghost");
-        prevBtn.setStyle("-fx-font-size: 14px; -fx-padding: 2 8 2 8;");
-        nextBtn.setStyle("-fx-font-size: 14px; -fx-padding: 2 8 2 8;");
-
-        prevBtn.setOnAction(e -> {
-            calendarGrid.prevMonth();
-            monthLabel.setText(calendarGrid.getMonthTitle());
-        });
-        nextBtn.setOnAction(e -> {
-            calendarGrid.nextMonth();
-            monthLabel.setText(calendarGrid.getMonthTitle());
-        });
-
-        HBox calHeader = new HBox(8, prevBtn, monthLabel, nextBtn);
-        calHeader.setAlignment(Pos.CENTER_LEFT);
-
-        VBox calendarCard = new VBox(10, calHeader, calendarGrid);
-        calendarCard.getStyleClass().add("calendar-card");
-
-
-        reservationsPanel.getChildren().add(calendarCard);
-
-
-        calendarGrid.setDayClickHandler(date -> {
-            resFromDate.setValue(date);
-            resToDate.setValue(date.plusDays(6));
-            onFilterReservations();
-            logger.info("Calendar day clicked: {}", date);
-        });
-    }
-
-
     @FXML private void onNavRooms()        { showPanel("rooms"); }
     @FXML private void onNavReservations() { showPanel("reservations"); }
     @FXML private void onNavGuests()       { showPanel("guests"); }
@@ -497,8 +251,8 @@ public class MainController {
 
     private void showPanel(String panel) {
         setPanel(room, false);              // fx:id="room"
-        setPanel(reservationsPanel, false);
-        setPanel(guestsPanel, false);
+        setPanel(reservation, false);
+        setPanel(guest, false);
         setPanel(staffPanel, false);
 
         List.of(tabRooms, tabReservations, tabGuests, tabStaff,
@@ -512,12 +266,12 @@ public class MainController {
                 navRooms.getStyleClass().add("active");
             }
             case "reservations" -> {
-                setPanel(reservationsPanel, true);
+                setPanel(reservation, true);
                 tabReservations.getStyleClass().add("active");
                 navReservations.getStyleClass().add("active");
             }
             case "guests" -> {
-                setPanel(guestsPanel, true);
+                setPanel(guest, true);
                 tabGuests.getStyleClass().add("active");
                 navGuests.getStyleClass().add("active");
             }
@@ -549,109 +303,10 @@ public class MainController {
         }
     }
     
-    
-
-   
-
-   
-
-    
-
-    @FXML
-    public void onGuestSearch(){
-        String query = guestSearchField.getText().trim().toLowerCase();
-        if(query.isEmpty()){
-            guestTable.setItems(guestService.getGuests());
-            return;
-        }
-        guestTable.setItems(guestService.getGuests().filtered(g->g.name().toLowerCase().contains(query) || g.email().toLowerCase().contains(query) || g.phone().contains(query)));
-    }
-
-    @FXML
-    private void onResSearch(){
-        String query = resSearchField.getText().trim().toLowerCase();
-        if(query.isEmpty()){
-            reservationTable.setItems(reservationService.getReservations());
-            return;
-        }
-        reservationTable.setItems(reservationService.getReservations().filtered(r-> r.number().toLowerCase().contains(query) || r.guestName().toLowerCase().contains(query)));
-    }
-
-    
-    
-
-    
-
-
-    @FXML
-    private void onNewReservation() {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/reservation_form.fxml")
-            );
-            Stage dialog = new Stage();
-            dialog.initModality(Modality.APPLICATION_MODAL);
-            dialog.setTitle("New Reservation");
-            dialog.setScene(new Scene(loader.load()));
-            dialog.setResizable(false);
-
-            ReservationController controller = loader.getController();
-            controller.setReservationService(reservationService);
-            controller.setRoomService(roomService);
-            controller.setGuestList(guestService.getGuests());
-            controller.setStage(dialog);
-
-            dialog.showAndWait();
-        } catch (Exception e) {
-            logger.error("Failed to open reservation form", e);
-        }
-    }
-
-    @FXML
-    private void onFilterReservations() {
-        LocalDate from = resFromDate.getValue();
-        LocalDate to   = resToDate.getValue();
-
-        if (from != null && to != null) {
-            if (from.isAfter(to)) {
-                showError("Invalid dates", "From date must be before To date.");
-                return;
-            }
-            reservationService.loadByDateRange(from, to);
-        } else {
-            reservationService.loadAll();
-        }
-    }
-
-    private void onDeleteReservation(ReservationDTO reservation) {
-        boolean confirmed = showConfirm(
-                "Delete Reservation",
-                "Delete reservation #" + reservation.id() + "?",
-                "This action cannot be undone."
-        );
-        if (confirmed) {
-            reservationService.remove(reservation);
-        }
-    }
 
 
 
-    @FXML
-    private void onDeleteGuest(Guest guest) {
-        boolean confirmed = showConfirm(
-                "Delete Guest",
-                "Delete guest " + guest.name() + "?",
-                "All reservation history will remain."
-        );
-        if (confirmed) {
-            logger.info("Deleting guest {}", guest.id());
-            guestService.remove(guest);
-            reservationService.loadAll();
-        }
-    }
 
-
-    
 
     private void openMainScreen(Stage stage) {
         try {
