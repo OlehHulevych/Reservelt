@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ui.StaffController"
+      styleClass="content-area"
+      stylesheets="@../css/style.css"
+      spacing="16">
+
+    <!-- TOOLBAR -->
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <TextField fx:id="staffSearchField"
+                   styleClass="search-field"
+                   promptText="Search by username, email..."
+                   prefWidth="280"
+                   onKeyReleased="#onSearch"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="+ Add Staff"
+                styleClass="btn-primary"
+                onAction="#onAddStaff"/>
+    </HBox>
+
+    <!-- STAFF TABLE -->
+    <TableView fx:id="staffTable"
+               styleClass="main-table"
+               VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colUsername" text="USERNAME"  prefWidth="160"/>
+            <TableColumn fx:id="colEmail"    text="EMAIL"     prefWidth="200"/>
+            <TableColumn fx:id="colPhone"    text="PHONE"     prefWidth="150"/>
+            <TableColumn fx:id="colRole"     text="ROLE"      prefWidth="120"/>
+            <TableColumn fx:id="colActions"  text=""          prefWidth="80"/>
+        </columns>
+        <placeholder>
+            <Label text="No staff found" styleClass="muted-text"/>
+        </placeholder>
+    </TableView>
+
+</VBox>

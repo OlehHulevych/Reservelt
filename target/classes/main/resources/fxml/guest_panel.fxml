@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ui.Panels.GuestPanelController"
+      styleClass="content-area"
+      spacing="16"
+      stylesheets="@../css/style.css">
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <TextField fx:id="guestSearchField"
+                   styleClass="search-field"
+                   promptText="Search by name, email..."
+                   onKeyPressed="#onGuestSearch"
+                   prefWidth="280"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="+ Add Guest"
+                styleClass="btn-primary"
+                onAction="#onAddGuest"/>
+    </HBox>
+
+    <TableView fx:id="guestTable"
+               styleClass="main-table"
+               VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colGuestName"  text="NAME"         prefWidth="180"/>
+            <TableColumn fx:id="colGuestEmail" text="EMAIL"        prefWidth="200"/>
+            <TableColumn fx:id="colGuestPhone" text="PHONE"        prefWidth="160"/>
+            <TableColumn fx:id="colGuestRes"   text="RESERVATIONS" prefWidth="120"/>
+            <TableColumn fx:id="colGuestAct"   text=""             prefWidth="80"/>
+        </columns>
+        <placeholder>
+            <Label text="No guests found" styleClass="muted-text"/>
+        </placeholder>
+    </TableView>
+
+</VBox>

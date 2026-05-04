@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="ui.RegistrationController"
+           styleClass="login-screen"
+           stylesheets="@../css/style.css"
+           prefWidth="800" prefHeight="600">
+
+    <VBox styleClass="login-card"
+          alignment="CENTER"
+          spacing="14"
+          maxWidth="340"
+          StackPane.alignment="CENTER">
+
+        <Label text="Create Account" styleClass="login-logo"
+               style="-fx-font-size: 22px;"/>
+        <Label text="Register a new staff member"
+               styleClass="login-subtitle"/>
+
+        <Region styleClass="form-divider" maxWidth="Infinity"/>
+
+        <VBox spacing="5">
+            <Label text="USERNAME" styleClass="form-label"/>
+            <TextField fx:id="usernameField"
+                       styleClass="form-input"
+                       promptText="Enter username"
+                       maxWidth="Infinity"/>
+        </VBox>
+
+        <VBox spacing="5">
+            <Label text="EMAIL" styleClass="form-label"/>
+            <TextField fx:id="emailField"
+                       styleClass="form-input"
+                       promptText="Enter email"
+                       maxWidth="Infinity"/>
+        </VBox>
+
+        <VBox spacing="5">
+            <Label text="PHONE" styleClass="form-label"/>
+            <TextField fx:id="phoneField"
+                       styleClass="form-input"
+                       promptText="+420..."
+                       maxWidth="Infinity"/>
+        </VBox>
+
+        <VBox spacing="5">
+            <Label text="ROLE" styleClass="form-label"/>
+            <ComboBox fx:id="roleCombo"
+                      styleClass="form-combo"
+                      maxWidth="Infinity"
+                      promptText="Select role"/>
+        </VBox>
+
+        <VBox spacing="5">
+            <Label text="PASSWORD" styleClass="form-label"/>
+            <PasswordField fx:id="passwordField"
+                           styleClass="form-input"
+                           promptText="Enter password"
+                           maxWidth="Infinity"/>
+        </VBox>
+
+        <VBox spacing="5">
+            <Label text="CONFIRM PASSWORD" styleClass="form-label"/>
+            <PasswordField fx:id="confirmPasswordField"
+                           styleClass="form-input"
+                           promptText="Confirm password"
+                           maxWidth="Infinity"/>
+        </VBox>
+
+        <Label fx:id="errorLabel"
+               text=""
+               style="-fx-text-fill: #c94c4c; -fx-font-size: 11px;"
+               visible="false"
+               managed="false"
+               wrapText="true"
+               maxWidth="Infinity"/>
+
+        <Label fx:id="successLabel"
+               text=""
+               style="-fx-text-fill: #4caf82; -fx-font-size: 11px;"
+               visible="false"
+               managed="false"
+               maxWidth="Infinity"/>
+
+        <Button fx:id="registerBtn"
+                text="Create Account"
+                styleClass="login-btn"
+                onAction="#onRegister"
+                maxWidth="Infinity"/>
+
+
+
+    </VBox>
+</StackPane>

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ui.ReservationController"
+      stylesheets="@../css/style.css"
+      spacing="14"
+      prefWidth="380"
+      prefHeight="480"
+      style="-fx-padding: 24; -fx-background-color: #181818;
+             -fx-border-radius: 10; -fx-background-radius: 10;">
+
+    <!-- TITLE -->
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="New Reservation" styleClass="form-title"/>
+    </HBox>
+
+    <Region styleClass="form-divider" maxWidth="Infinity"/>
+
+    <!-- GUEST -->
+    <VBox spacing="5">
+        <Label text="GUEST" styleClass="form-label"/>
+        <ComboBox fx:id="guestCombo"
+                  styleClass="form-combo"
+                  promptText="Select guest"
+                  maxWidth="Infinity"/>
+    </VBox>
+
+    <!-- ROOM -->
+    <VBox spacing="5">
+        <Label text="ROOM" styleClass="form-label"/>
+        <ComboBox fx:id="roomCombo"
+                  styleClass="form-combo"
+                  promptText="Select room"
+                  maxWidth="Infinity"/>
+    </VBox>
+
+    <!-- CHECK-IN -->
+    <VBox spacing="5">
+        <Label text="CHECK-IN DATE" styleClass="form-label"/>
+        <DatePicker fx:id="checkInPicker"
+                    maxWidth="Infinity"
+                    style="-fx-background-color: #222222;
+                           -fx-border-color: #2a2a2a;
+                           -fx-border-width: 1px;
+                           -fx-border-radius: 6px;
+                           -fx-background-radius: 6px;"/>
+    </VBox>
+
+    <!-- CHECK-OUT -->
+    <VBox spacing="5">
+        <Label text="CHECK-OUT DATE" styleClass="form-label"/>
+        <DatePicker fx:id="checkOutPicker"
+                    maxWidth="Infinity"
+                    style="-fx-background-color: #222222;
+                           -fx-border-color: #2a2a2a;
+                           -fx-border-width: 1px;
+                           -fx-border-radius: 6px;
+                           -fx-background-radius: 6px;"/>
+    </VBox>
+
+
+    <!-- ERROR -->
+    <Label fx:id="errorLabel"
+           text=""
+           style="-fx-text-fill: #c94c4c; -fx-font-size: 11px;"
+           visible="false"
+           managed="false"
+           wrapText="true"
+           maxWidth="Infinity"/>
+
+    <!-- SPACER -->
+    <Region VBox.vgrow="ALWAYS"/>
+
+    <Region styleClass="form-divider" maxWidth="Infinity"/>
+
+    <!-- BUTTONS -->
+    <HBox spacing="8">
+        <Button text="Cancel"
+                styleClass="btn-ghost"
+                onAction="#onCancel"
+                HBox.hgrow="ALWAYS"
+                maxWidth="Infinity"/>
+        <Button fx:id="confirmBtn"
+                text="Confirm Reservation"
+                styleClass="btn-primary"
+                onAction="#onConfirm"
+                HBox.hgrow="ALWAYS"
+                maxWidth="Infinity"/>
+    </HBox>
+
+</VBox>

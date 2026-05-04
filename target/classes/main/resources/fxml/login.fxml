@@ -7,7 +7,7 @@
 <StackPane xmlns:fx="http://javafx.com/fxml"
            fx:controller="ui.LoginController"
            styleClass="login-screen"
-           stylesheets="css/style.css"
+           stylesheets="@../css/style.css"
            prefWidth="800" prefHeight="600">
 
     <VBox styleClass="login-card"
@@ -51,6 +51,7 @@
                managed="false"
                wrapText="true"
                maxWidth="Infinity"/>
+
 
         <!-- LOGIN BUTTON -->
         <Button fx:id="loginButton"
