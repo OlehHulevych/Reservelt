@@ -1,8 +1,10 @@
 package repository;
 import DTOs.StaffDTO;
+
 import Interfaces.Repositories.IUserRepository;
 import enums.Role;
-import model.User;
+import model.Staff;
+
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 import org.slf4j.LoggerFactory;
@@ -32,7 +34,7 @@ public class UserRepository implements IUserRepository {
                String hashedPassword = PasswordService.hashPassword(password);
                try (Session session = HibernateUtil.getSessionFactory().openSession()) {
                    Transaction tr = session.beginTransaction();
-                   User newUser = new User();
+                   Staff newUser = new Staff();
                    newUser.setUsername(username);
                    newUser.setPasswordHash(hashedPassword);
                    newUser.setEmail(email);
@@ -62,12 +64,12 @@ public class UserRepository implements IUserRepository {
 
 
     @Override
-    public CompletableFuture<Optional<User>> findByUsername(String username) {
+    public CompletableFuture<Optional<Staff>> findByUsername(String username) {
         return CompletableFuture.supplyAsync(() -> {
             if (username == null || username.isBlank()) return Optional.empty();
             try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-                User user = session.createQuery(
-                                "FROM User WHERE username = :username", User.class)
+                Staff user = session.createQuery(
+                                "FROM Staff WHERE username = :username", Staff.class)
                         .setParameter("username", username)
                         .uniqueResult();
                 return Optional.ofNullable(user);
@@ -88,8 +90,8 @@ public class UserRepository implements IUserRepository {
                     throw new Exception("id is blank or emptly");
                 }
                 try(Session session = HibernateUtil.getSessionFactory().openSession()){
-                    User user = null;
-                    user = session.get(User.class, id);
+                    Staff user = null;
+                    user = session.get(Staff.class, id);
 
                     if(user==null){
                         logger.warn("The user is not found");
@@ -110,8 +112,8 @@ public class UserRepository implements IUserRepository {
     public CompletableFuture<List<StaffDTO>> findAll() {
         return CompletableFuture.supplyAsync(()->{
             try(Session session = HibernateUtil.getSessionFactory().openSession()) {
-                List<User> users = session.createQuery(
-                        "FROM User r ", User.class
+                List<Staff> users = session.createQuery(
+                        "FROM Staff r ", Staff.class
                 ).list();
                 return users.stream().map(u->new StaffDTO(u.username(), u.email(),u.phone(),u.role().label())).toList();
             } catch (Exception e) {
@@ -130,7 +132,7 @@ public class UserRepository implements IUserRepository {
 
             try(Session session = HibernateUtil.getSessionFactory().openSession()){
                 Transaction tx = session.beginTransaction();
-                User user = session.get(User.class, id);
+                Staff user = session.get(Staff.class, id);
                 if(user==null){
                     logger.error("The user is not found ");
                     return false;

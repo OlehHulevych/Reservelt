@@ -5,27 +5,23 @@
 
 <hibernate-configuration>
     <session-factory>
-        <!-- Database connection -->
         <property name="hibernate.connection.driver_class">org.sqlite.JDBC</property>
-        <property name="hibernate.connection.url">jdbc:sqlite:hotel.db</property>
+        <property name="hibernate.connection.url">jdbc:sqlite:hotel.db?busy_timeout=5000</property>
+        <property name="hibernate.connection.pool_size">5</property>
 
-        <!-- SQLite dialect -->
         <property name="hibernate.dialect">
             org.hibernate.community.dialect.SQLiteDialect
         </property>
 
-        <!-- Auto create/update tables -->
         <property name="hibernate.hbm2ddl.auto">update</property>
-
-        <!-- Show SQL in logs -->
         <property name="hibernate.show_sql">true</property>
         <property name="hibernate.format_sql">true</property>
 
-        <!-- Entity classes -->
+        <mapping class="model.User"/>
         <mapping class="model.Room"/>
+        <mapping class="model.RoomPhoto"/>
         <mapping class="model.Guest"/>
         <mapping class="model.Reservation"/>
-        <mapping class="model.RoomPhoto"/>
-        <mapping class="model.User"/>
+        <mapping class="model.Staff"/>
     </session-factory>
 </hibernate-configuration>

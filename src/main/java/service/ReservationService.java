@@ -28,10 +28,15 @@ public class ReservationService {
         this.reservationRepository = ReservationRepository;
     }
 
-    public void loadAll(){
-        reservationRepository.findAll().thenAccept(list->Platform.runLater(()->{
-            reservations.setAll(list);
-            logger.info("The {} reservations were received ", list.size());
+    public void loadAll() {
+        reservationRepository.findAll().thenAccept(list -> Platform.runLater(() -> {
+            if (list != null) {
+                reservations.setAll(list);
+                logger.info("The {} reservations were received", list.size());
+            } else {
+                reservations.clear();
+                logger.warn("No reservations found");
+            }
         }));
     }
     public void loadByDateRange(LocalDate checkIn, LocalDate checkOut){

@@ -4,7 +4,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 
@@ -138,7 +137,7 @@ public class MainController {
     private void onNavStaff() {
         if (!authService.isAdmin()) {
             logger.warn("Access denied — staff panel requires admin role");
-            showError("Access Denied", "Only administrators can access staff management.");
+            showError();
             return;
         }
         showPanel("staff");
@@ -189,9 +188,7 @@ public class MainController {
 
     private void onDeleteRoom(Room room) {
         boolean confirmed = showConfirm(
-                "Delete Room",
-                "Delete room " + room.number() + "?",
-                "This will permanently delete the room and all its photos."
+                "Delete room " + room.number() + "?"
         );
         if (confirmed) {
             roomService.remove(room);
@@ -247,21 +244,21 @@ public class MainController {
 
 
 
-    private boolean showConfirm(String title, String header, String content) {
+    private boolean showConfirm(String header) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle(title);
+        alert.setTitle("Delete Room");
         alert.setHeaderText(header);
-        alert.setContentText(content);
+        alert.setContentText("This will permanently delete the room and all its photos.");
         return alert.showAndWait()
                 .map(btn -> btn == ButtonType.OK)
                 .orElse(false);
     }
 
-    private void showError(String title, String message) {
+    private void showError() {
         Alert alert = new Alert(Alert.AlertType.WARNING);
-        alert.setTitle(title);
+        alert.setTitle("Access Denied");
         alert.setHeaderText(null);
-        alert.setContentText(message);
+        alert.setContentText("Only administrators can access staff management.");
         alert.showAndWait();
     }
 

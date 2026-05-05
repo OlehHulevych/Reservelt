@@ -2,10 +2,9 @@ package repository;
 
 import DTOs.ReservationDTO;
 import Exceptions.ReservationConflictException;
-import Exceptions.RoomNotFoundException;
+
 import Interfaces.Repositories.IReservationRepository;
 import Requests.ReservationRequest;
-import Requests.UpdatingRoomRequest;
 import model.Guest;
 import model.Reservation;
 import model.ReservationStatus;
@@ -17,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import util.HibernateUtil;
 
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -106,7 +106,7 @@ public class ReservationRepository implements IReservationRepository {
                        Reservation.class
                ).getResultList();
                List<ReservationDTO> reservations = results.stream()
-                       .map(r-> new ReservationDTO(r.id(),r.roomId(),r.guest().name(), r.room().photoList().getFirst().path(),
+                       .map(r-> new ReservationDTO(r.id(),r.roomId(),r.guest().name(), r.room().photoList().isEmpty() ? null : r.room().photoList().getFirst().path(),
                                r.room().number(), r.checkIn(), r.checkOut(),r.status())).toList();
                if(reservations.isEmpty()){
                    logger.warn("There is no any reservation");
@@ -122,35 +122,29 @@ public class ReservationRepository implements IReservationRepository {
 
     @Override
     public CompletableFuture<List<ReservationDTO>> findByDateRange(LocalDate from, LocalDate to) {
-        return CompletableFuture.supplyAsync(()->{
-            if(from==null || to==null){
-                logger.error("There is no data range.Please try again later");
+        return CompletableFuture.supplyAsync(() -> {
+            if (from == null || to == null) {
+                logger.error("There is no date range. Please try again later");
                 return null;
             }
-            try(Session session = HibernateUtil.getSessionFactory().openSession()){
-                List<Reservation> results = session.createQuery("SELECT r FROM Reservation r "
-                +"JOIN FETCH r.guest "
-                +"JOIN FETCH r.room "
-                + "LEFT JOIN FETCH r.room.photos "
-                +"WHERE r.checkIn<=:to "
-                +"AND r.checkOut>=:from "
-                +"ORDER BY r.checkIn", Reservation.class).setParameter("from", from).setParameter("to", to).getResultList();
 
-                List<ReservationDTO> reservations = results.stream()
-                        .map(r-> new ReservationDTO(r.id(),r.roomId(),r.guest().name(), r.room().photoList().getFirst().path(),
-                                r.room().number(), r.checkIn(), r.checkOut(), r.status())).toList();
+            List<ReservationDTO> all = findAll().join();
 
-                if(reservations.isEmpty()){
-                    logger.warn("There is no reservation in this date range ");
-                    return null;
-                }
-                logger.info("The reservations by date are fetched");
-                return reservations;
-            } catch (Exception e) {
-                logger.error("Something went wrong {}", e.getMessage());
-                throw new RuntimeException(e);
+            if (all == null) return null;
+
+            List<ReservationDTO> filtered = all.stream()
+                    .filter(r -> !r.checkIn().isAfter(to) && !r.checkOut().isBefore(from))
+                    .sorted(Comparator.comparing(ReservationDTO::checkIn))
+                    .toList();
+
+            if (filtered.isEmpty()) {
+                logger.warn("There is no reservation in this date range");
+                return null;
             }
-        },executor);
+
+            logger.info("The reservations by date are fetched");
+            return filtered;
+        }, executor);
     }
 
     @Override

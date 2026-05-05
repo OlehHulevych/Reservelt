@@ -1,6 +1,7 @@
 package Interfaces.Repositories;
 
 import DTOs.StaffDTO;
+import model.Staff;
 import model.User;
 
 import java.security.NoSuchAlgorithmException;
@@ -15,7 +16,7 @@ public interface IUserRepository {
     public CompletableFuture<Optional<StaffDTO>> save(String username, String password, String role, String email, String phone) throws NoSuchAlgorithmException;
 
 
-    public CompletableFuture<Optional<User>> findByUsername(String username);
+    public CompletableFuture<Optional<Staff>> findByUsername(String username);
 
 
     public CompletableFuture<Optional<StaffDTO>> findById(int id);

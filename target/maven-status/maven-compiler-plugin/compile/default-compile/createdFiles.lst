@@ -18,6 +18,7 @@ util\TableFactory$2.class
 service\GuestService.class
 enums\RoomAvailability.class
 util\TableFactory.class
+model\Staff.class
 model\RoomPhoto.class
 repository\GuestRepository.class
 ui\Panels\ReservationPanelController$3.class

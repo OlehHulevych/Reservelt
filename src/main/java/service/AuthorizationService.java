@@ -2,6 +2,7 @@ package service;
 
 
 import enums.Role;
+import model.Staff;
 import model.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,9 +16,9 @@ import java.util.concurrent.CompletableFuture;
 public class AuthorizationService {
     private static final Logger logger = LoggerFactory.getLogger(AuthorizationService.class);
     private final UserRepository userRepository;
-    private  User loggedInUser = null;
+    private  Staff loggedInUser = null;
 
-    public User getLoggedInUser(){
+    public Staff getLoggedInUser(){
         return  loggedInUser;
     }
 
@@ -33,14 +34,14 @@ public class AuthorizationService {
             return CompletableFuture.completedFuture(false);
         }
 
-        return userRepository.findByUsername(username)  // ✅ returns Optional<User>
+        return userRepository.findByUsername(username)
                 .thenApply(optUser -> {
                     if (optUser.isEmpty()) {
                         logger.warn("User '{}' not found", username);
                         return false;
                     }
 
-                    User user = optUser.get();  // ✅ User not StaffDTO — has passwordHash()
+                    Staff user = optUser.get();
 
                     boolean verified = false;
                     try {

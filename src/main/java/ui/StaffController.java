@@ -11,6 +11,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import model.Staff;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import repository.UserRepository;
@@ -30,7 +31,7 @@ public class StaffController {
     @FXML private TableColumn<StaffDTO, Void>   colActions;
 
     private UserRepository               userRepository;
-    private ObservableList<StaffDTO>     staffList = FXCollections.observableArrayList();
+    private final ObservableList<StaffDTO>     staffList = FXCollections.observableArrayList();
     private AuthorizationService        authorizationService;
     private Runnable onRegisterSuccess;
 
@@ -116,8 +117,13 @@ public class StaffController {
     private void loadAll() {
         userRepository.findAll()
                 .thenAccept(list -> javafx.application.Platform.runLater(() -> {
-                    staffList.setAll(list);
-                    logger.info("Loaded {} staff members", list.size());
+                    if (list != null) {
+                        staffList.setAll(list);
+                        logger.info("Loaded {} staff members", list.size());
+                    } else {
+                        staffList.clear();
+                        logger.warn("No staff members found");
+                    }
                 }))
                 .exceptionally(e -> {
                     logger.error("Failed to load staff", e);
@@ -176,6 +182,16 @@ public class StaffController {
     }
 
     private void onDeleteStaff(StaffDTO dto) {
+        Staff loggedIn = authorizationService.getLoggedInUser();
+        if (loggedIn != null && loggedIn.username().equals(dto.username())) {
+            Alert warning = new Alert(Alert.AlertType.WARNING);
+            warning.setTitle("Action Denied");
+            warning.setHeaderText("You cannot delete your own account.");
+            warning.setContentText("Please ask another admin to remove your account.");
+            warning.showAndWait();
+            return;
+        }
+
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Delete Staff");
         alert.setHeaderText("Delete " + dto.username() + "?");
@@ -184,17 +200,15 @@ public class StaffController {
             if (result == ButtonType.OK) {
                 userRepository.findByUsername(dto.username())
                         .thenAccept(optUser -> {
-                            if (optUser.isPresent()) {
-                                userRepository.delete(optUser.get().id())
-                                        .thenAccept(success ->
-                                                javafx.application.Platform.runLater(() -> {
-                                                    if (success) {
-                                                        staffList.remove(dto);
-                                                        logger.info("Staff {} deleted", dto.username());
-                                                    }
-                                                })
-                                        );
-                            }
+                            optUser.ifPresent(staff -> userRepository.delete(staff.id())
+                                    .thenAccept(success ->
+                                            javafx.application.Platform.runLater(() -> {
+                                                if (success) {
+                                                    staffList.remove(dto);
+                                                    logger.info("Staff {} deleted", dto.username());
+                                                }
+                                            })
+                                    ));
                         });
             }
         });
